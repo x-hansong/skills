@@ -6,6 +6,8 @@ All notable changes to this repository. Versions follow [Semantic Versioning](ht
 
 ### Changed
 
+- `paseo-routed`: what every worker owes on every brief moves out of the orchestrator's step 4 into `references/worker-rules.md`, which `init-notes.sh` copies into the notes with `wait-job.sh`. A brief is saved as `<notes>/brief-<unit>.md` and opens by pointing to the rules, so a brief can no longer drop the rule to wait for its own jobs. The rules add that a worker does the brief's work in its own session: when a skill it loads tells it to start a background agent, it runs that skill's steps itself, since an agent that ends its turn while its own subagent still runs leaves the deliverable unwritten.
+
 - `paseo-routed`: `paseo-access.md` picks the workspace by the kind of work. Exploration, research, review, diagnosis and tasks with no repository run in the orchestrator's current workspace (`workspaceId` omitted); only implementation in a repository gets a `worktree` workspace. A `local` workspace on the notes directory is ruled out, since Paseo registers any unowned path as a new project.
 
 - `paseo-routed`: acceptance no longer has the orchestrator verify by reading source. It checks that the deliverable exists, reruns the commands the brief names, reads the files the agent produced and diffs only through `--stat` (in full when one screen); every other check goes to a read-only verifier on the reviewer profile, given the claims, commands and artifact paths. The stop-condition table gains a row for lint, format and type failures (fix in place and rerun), and a docs-only commit whose diff fits one screen may be delivered without a new review verdict when the orchestrator read it. `paseo-access.md` states that `create_agent` needs `provider/model`, that agent tools take only the full agent id, and which `list_agents` filters to use.
@@ -23,6 +25,8 @@ All notable changes to this repository. Versions follow [Semantic Versioning](ht
 - Routed orchestrators: `scope.md` opens with a keyword line; done-conditions name the surface the user checks; `progress.md` stays under 40 lines, is rewritten only by the orchestrator, and lists deferred project gates; agents append to `log.md`. Worktree cleanup copies outputs that a main-checkout tool reads back to the main checkout instead of only to the notes.
 
 ### Added
+
+- `paseo-routed` ships `scripts/check-brief.sh`, run before each dispatch: it fails when a brief sits outside an initialised notes directory or doesn't point to `worker-rules.md`.
 
 - `paseo-routed` ships `scripts/init-notes.sh`, which creates the notes directory with `scope.md`, `progress.md` (live resources, reviewed SHA, open gates), `log.md` and the test, review and principles copies, and refuses to overwrite existing notes.
 

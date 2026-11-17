@@ -30,8 +30,8 @@ case "$target" in "~"/*) target="$HOME/${target#\~/}" ;; esac
 
 here=$(cd "$(dirname "$0")" && pwd)
 refs="$here/../references"
-for file in tests.md review.md principles.md; do
-  [ -f "$refs/$file" ] || { printf 'init-notes.sh: missing %s\n' "$refs/$file" >&2; exit 1; }
+for file in "$refs/tests.md" "$refs/review.md" "$refs/principles.md" "$refs/worker-rules.md" "$here/wait-job.sh"; do
+  [ -f "$file" ] || { printf 'init-notes.sh: missing %s\n' "$file" >&2; exit 1; }
 done
 
 if [ -e "$target/scope.md" ] || [ -e "$target/progress.md" ]; then
@@ -40,7 +40,7 @@ if [ -e "$target/scope.md" ] || [ -e "$target/progress.md" ]; then
 fi
 
 mkdir -p -- "$target"
-cp -- "$refs/tests.md" "$refs/review.md" "$refs/principles.md" "$target/"
+cp -- "$refs/tests.md" "$refs/review.md" "$refs/principles.md" "$refs/worker-rules.md" "$here/wait-job.sh" "$target/"
 : >> "$target/log.md"
 
 cat > "$target/scope.md" <<EOF

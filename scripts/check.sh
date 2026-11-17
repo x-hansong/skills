@@ -66,12 +66,16 @@ scripts/render.sh --check || fail "rendered skills differ from src/"
 
 scripts/test-wait-job.sh || fail "wait-job tests failed"
 scripts/test-init-notes.sh || fail "init-notes tests failed"
+scripts/test-check-brief.sh || fail "check-brief tests failed"
 
 # Routed skills keep the sections other skills and the watch rely on.
 for skill_md in skills/paseo-routed/paseo-routed/SKILL.md skills/native-routed/native-routed-{cc,codex}/SKILL.md; do
   for required in '| Network or transport error' '## Acceptance' '## Report' 'rerun its command yourself' '**inconclusive**' 'progress.md' 'Retry a failed agent by cause' 'consolidated brief' 'the decided design' 'references/principles.md'; do
     grep -qF -- "$required" "$skill_md" || fail "$skill_md: missing '$required'"
   done
+done
+for required in 'references/worker-rules.md' 'scripts/check-brief.sh'; do
+  grep -qF -- "$required" skills/paseo-routed/paseo-routed/SKILL.md || fail "skills/paseo-routed/paseo-routed/SKILL.md: missing '$required'"
 done
 for skill_md in skills/native-routed/native-routed-{cc,codex}/SKILL.md; do
   grep -qF 'session.json' "$skill_md" || fail "$skill_md: missing 'session.json'"

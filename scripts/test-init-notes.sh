@@ -22,7 +22,7 @@ expect() {
 args=(--roster main --worker 'Builder (p/m)' --reviewer 'Critic (p/m)')
 expect 0 "$script" "${args[@]}" "$tmp/notes dir/topic"
 [ "$(cat "$tmp/output")" = "$tmp/notes dir/topic" ]
-for file in scope.md progress.md log.md tests.md review.md principles.md; do
+for file in scope.md progress.md log.md tests.md review.md principles.md worker-rules.md wait-job.sh; do
   [ -f "$tmp/notes dir/topic/$file" ] || { printf 'FAIL: %s not created\n' "$file" >&2; exit 1; }
 done
 grep -qF 'Roster: main' "$tmp/notes dir/topic/scope.md"
@@ -31,6 +31,8 @@ grep -qF '## Live resources' "$tmp/notes dir/topic/progress.md"
 grep -qF '## Reviewed SHA' "$tmp/notes dir/topic/progress.md"
 grep -qF '## Open gates' "$tmp/notes dir/topic/progress.md"
 cmp skills/paseo-routed/paseo-routed/references/review.md "$tmp/notes dir/topic/review.md"
+cmp skills/paseo-routed/paseo-routed/references/worker-rules.md "$tmp/notes dir/topic/worker-rules.md"
+[ -x "$tmp/notes dir/topic/wait-job.sh" ] || { printf 'FAIL: wait-job.sh copy is not executable\n' >&2; exit 1; }
 
 # A second run must not clobber existing notes.
 printf 'kept\n' >> "$tmp/notes dir/topic/progress.md"
