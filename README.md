@@ -1,6 +1,6 @@
 # skills
 
-Agent skills by [x-hansong](https://github.com/x-hansong), for Claude Code and Codex. Install with the [skills CLI](https://skills.sh/docs).
+Agent skills by [x-hansong](https://github.com/x-hansong), for Claude Code, Codex and Antigravity. Install with the [skills CLI](https://skills.sh/docs).
 
 [中文](README.zh-CN.md)
 
@@ -68,33 +68,33 @@ More in the [getting started guide](docs/paseo-routed/getting-started.md).
 
 ## Native Routed
 
-The same division of labour without Paseo, built on each host's own subagents. One set for Claude Code (`-cc`) and one for Codex (`-codex`); each runs only in its own host and never calls the other. A **worker** subagent explores, implements and merges; a **reviewer** subagent on a stronger model reviews; on a repeated failure a two-member **committee** diagnoses. Subagents end with your session, so runs resume from notes and git.
+The same division of labour without Paseo, built on each host's own subagents. One set for Claude Code (`-cc`), one for Codex (`-codex`) and one for Antigravity (`-agy`); each runs only in its own host and never calls another. A **worker** subagent explores, implements and merges; a **reviewer** subagent on a stronger model/tier reviews; on a repeated failure a two-member **committee** diagnoses. Subagents end with your session, so runs resume from notes and git.
 
-| Skill (`-cc` / `-codex`) | Invoke | Use it for |
+| Skill (`-cc` / `-codex` / `-agy`) | Invoke | Use it for |
 | --- | --- | --- |
-| [`native-routed-setup-*`](skills/native-routed/native-routed-setup-cc/SKILL.md) | you | Pick the models for worker, reviewer and committee; health checks. Required once for Codex |
+| [`native-routed-setup-*`](skills/native-routed/native-routed-setup-cc/SKILL.md) | you | Pick the models/tiers for worker, reviewer and committee; health checks. Required once for Codex |
 | [`native-routed-guide-*`](skills/native-routed/native-routed-guide-cc/SKILL.md) | you or the agent | Which skill to use, how models are chosen, a guided first run |
 | [`native-routed-*`](skills/native-routed/native-routed-cc/SKILL.md) | you or the agent | Any task: this session designs, the worker explores and implements, the reviewer reviews |
 | [`native-implement-routed-*`](skills/native-routed/native-implement-routed-cc/SKILL.md) | you | An agreed plan, spec or single ticket, tests first, then review and commits |
 | [`native-implement-spec-routed-*`](skills/native-routed/native-implement-spec-routed-cc/SKILL.md) | you | A spec with a dependency graph of tickets: the ready frontier in parallel worktrees, one integration branch, one review at the end |
-| [`native-watch-*`](skills/native-routed/native-watch-cc/SKILL.md) | you | Many routed sessions running: reports what changed, flags stalled sessions, stopped background jobs it was asked to probe, and decisions about to lose their prompt cache, rebuilds the background of each pending decision, relays your answers |
+| [`native-watch-*`](skills/native-routed/native-watch-cc/SKILL.md) | you | Many routed sessions running: reports what changed, flags stalled sessions, stopped background jobs it was asked to probe, and decisions about to lose their prompt cache, rebuilds the background of each pending decision, and relays answers (read-only patrol with `conversation://` links on Antigravity) |
 
-How the two hosts differ:
+How the hosts differ:
 
-| | Claude Code | Codex |
-| --- | --- | --- |
-| Subagents | Agent tool; `isolation: "worktree"` for parallel units | `spawn_agent` with `fork_turns: "none"`; the orchestrator creates worktrees |
-| Models | Defaults: reviewer `opus`, committee `opus` + `fable`; config optional | No defaults; run setup once to choose from the models `spawn_agent` offers |
-| Watch cadence | `CronCreate` in the watching session | Heartbeat automation in the Codex app; on demand (`now`) in the CLI |
-| Watch relay | `SendMessage` | `codex queue` |
+| | Claude Code (`-cc`) | Codex (`-codex`) | Antigravity (`-agy`) |
+| --- | --- | --- | --- |
+| Subagents | Agent tool; `isolation: "worktree"` for parallel units | `spawn_agent` with `fork_turns: "none"`; the orchestrator creates worktrees | `invoke_subagent`; `define_subagent` (`EnableWriteTools: false`) for read-only reviewers; `Workspace: "share"` for parallel units |
+| Models | Defaults: reviewer `opus`, committee `opus` + `fable`; config optional | No defaults; run setup once to choose from the models `spawn_agent` offers | 4 tiers (`inherit`, `flash_lite`, `flash`, `pro`); defaults: worker `inherit`, reviewer `pro`, committee `[pro, pro]`; config optional |
+| Watch cadence | `CronCreate` in the watching session | Heartbeat automation in the Codex app; on demand (`now`) in the CLI | `schedule` (`CronExpression`) in the watching session |
+| Watch relay | `SendMessage` | `codex queue` | Read-only patrol: `conversation://` link + ready-to-paste answer block |
 
 ### Requirements
 
-- Claude Code, or Codex with the `multi_agent` feature on
+- Claude Code, Codex with the `multi_agent` feature on, or Antigravity (`agy`)
 
 Install a skill together with the skills it loads, all from the same host's set:
 
-| Skill (`-cc` / `-codex`) | Also install |
+| Skill (`-cc` / `-codex` / `-agy`) | Also install |
 | --- | --- |
 | `native-implement-routed-*`, `native-implement-spec-routed-*` | `native-routed-*` |
 | `native-routed-guide-*` | `native-routed-setup-*`, `native-routed-*` |
@@ -116,9 +116,14 @@ npx skills add x-hansong/skills -g -a codex \
   --skill native-routed-setup-codex --skill native-routed-guide-codex \
   --skill native-routed-codex --skill native-implement-routed-codex \
   --skill native-implement-spec-routed-codex --skill native-watch-codex
+
+npx skills add x-hansong/skills -g -a antigravity \
+  --skill native-routed-setup-agy --skill native-routed-guide-agy \
+  --skill native-routed-agy --skill native-implement-routed-agy \
+  --skill native-implement-spec-routed-agy --skill native-watch-agy
 ```
 
-Then run `/native-routed-setup-cc` in Claude Code, or `$native-routed-setup-codex` in Codex.
+Then run `/native-routed-setup-cc` in Claude Code, `$native-routed-setup-codex` in Codex, or `/native-routed-setup-agy` in Antigravity.
 
 ### Models
 
@@ -135,20 +140,24 @@ codex:
   committee:
     - { model: <strong-model>, effort: high }
     - { model: <other-strong-model>, effort: high }
+agy:
+  worker: inherit           # optional: inherit | flash_lite | flash | pro
+  reviewer: pro
+  committee: [pro, pro]
 ```
 
-`budget` sets the reasoning effort of every role without its own; `committee` runs one member per entry. `--reviewer <model>[/<effort>]` and `--budget <budget>` override the config for one run. A model that fails to start mid-run falls back in a fixed order, and the report says so.
+`budget` sets the reasoning effort of every role without its own on `cc` and `codex`; `committee` runs one member per entry. `--reviewer <model>[/<effort>]` (or `--reviewer <tier>` on `agy`) and `--budget <budget>` override the config for one run. A model that fails to start mid-run falls back in a fixed order, and the report says so.
 
 ## Usage
 
 The examples use the Paseo command names. For the native sets, swap in the matching name; in Codex, start with `$` instead of `/`:
 
-| To | Paseo | Claude Code native | Codex native |
-| --- | --- | --- | --- |
-| Run any task | `/paseo-routed` | `/native-routed-cc` | `$native-routed-codex` |
-| Implement a settled plan | `/implement-routed` | `/native-implement-routed-cc` | `$native-implement-routed-codex` |
-| Implement a spec and its tickets in parallel | `/implement-spec-routed` | `/native-implement-spec-routed-cc` | `$native-implement-spec-routed-codex` |
-| Watch several runs | `/paseo-watch` | `/native-watch-cc` | `$native-watch-codex` |
+| To | Paseo | Claude Code native | Codex native | Antigravity native |
+| --- | --- | --- | --- | --- |
+| Run any task | `/paseo-routed` | `/native-routed-cc` | `$native-routed-codex` | `/native-routed-agy` |
+| Implement a settled plan | `/implement-routed` | `/native-implement-routed-cc` | `$native-implement-routed-codex` | `/native-implement-routed-agy` |
+| Implement a spec and its tickets in parallel | `/implement-spec-routed` | `/native-implement-spec-routed-cc` | `$native-implement-spec-routed-codex` | `/native-implement-spec-routed-agy` |
+| Watch several runs | `/paseo-watch` | `/native-watch-cc` | `$native-watch-codex` | `/native-watch-agy` |
 
 Size the work first. If it fits one branch and a commit or two, and its acceptance fits in a sentence or two, it is small. If it splits into several tickets that depend on each other, spans several modules, or needs shared terms and recorded design decisions first, treat it as large.
 

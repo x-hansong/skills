@@ -6,6 +6,9 @@ argument-hint: "[--worker <model>[/<effort>]] [--reviewer <model>[/<effort>]] [-
 %% codex
 description: "Implement a spec and its dependency graph of tickets in Codex without Paseo: this session orchestrates the ready frontier, worker subagents implement and merge each ticket, a reviewer subagent on a stronger model reviews and diagnoses. Follows the current project's integration, testing and delivery rules."
 argument-hint: "[--worker <model>[/<effort>]] [--reviewer <model>[/<effort>]] [--budget <budget>] <spec path or ticket source>"
+%% agy
+description: "Implement a spec and its dependency graph of tickets in Antigravity without Paseo: this session orchestrates the ready frontier, worker subagents implement and merge each ticket, a read-only reviewer subagent on a stronger tier reviews and diagnoses. Follows the current project's integration, testing and delivery rules."
+argument-hint: "[--worker <tier>] [--reviewer <tier>] <spec path or ticket source>"
 %% end
 disable-model-invocation: true
 license: MIT
@@ -13,6 +16,8 @@ license: MIT
 compatibility: "Claude Code only. Requires everything native-routed-{host} requires."
 %% codex
 compatibility: "Codex only. Requires everything native-routed-{host} requires."
+%% agy
+compatibility: "Antigravity only. Requires everything native-routed-{host} requires."
 %% end
 metadata:
   author: x-hansong
@@ -22,11 +27,19 @@ metadata:
 # Native routed spec implementation (Claude Code)
 %% codex
 # Native routed spec implementation (Codex)
+%% agy
+# Native routed spec implementation (Antigravity)
 %% end
 
 **Spec:** $ARGUMENTS
 
+%% cc
 Load the `native-routed-{host}` skill and apply its model resolution, dispatch, recovery, acceptance and report rules, test discipline and review method to this run. Pass `--worker`, `--reviewer` and `--budget` through to model resolution. Reply in the user's language.
+%% codex
+Load the `native-routed-{host}` skill and apply its model resolution, dispatch, recovery, acceptance and report rules, test discipline and review method to this run. Pass `--worker`, `--reviewer` and `--budget` through to model resolution. Reply in the user's language.
+%% agy
+Load the `native-routed-{host}` skill and apply its model resolution, dispatch, recovery, acceptance and report rules, test discipline and review method to this run. Pass `--worker` and `--reviewer` through to model resolution. Reply in the user's language.
+%% end
 
 The input is a spec, its tickets and how they are tracked. Without a ticket graph, when the user just wants a task or plan carried out, use `native-implement-routed-{host}`. When tickets really must be closed, first settle where they live and how they are closed.
 
@@ -40,6 +53,8 @@ The input is a spec, its tickets and how they are tracked. Without a ticket grap
 | Implementation | A fresh worker per ticket, started with `isolation: "worktree"` |
 %% codex
 | Implementation | A fresh worker per ticket, in a worktree this session creates as `native-routed-{host}` describes |
+%% agy
+| Implementation | A fresh worker per ticket, started with `Workspace: "share"` |
 %% end
 | Merge | Another worker, merging and verifying per the project's integration rules |
 | Final review | A fresh reviewer subagent on the reviewer model, read-only, over the integration branch; pass the full baseline SHA, the spec and the ticket source |

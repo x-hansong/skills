@@ -4,6 +4,8 @@
 All agents are subagents started with the Agent tool. They see none of this conversation: everything they need is in the brief or in files the brief names.
 %% codex
 All agents are subagents started with `spawn_agent`. They see none of this conversation: everything they need is in the brief or in files the brief names.
+%% agy
+All agents are subagents started with `invoke_subagent`. They see none of this conversation: everything they need is in the brief or in files the brief names.
 %% end
 
 ## Starting a subagent
@@ -22,12 +24,22 @@ All agents are subagents started with `spawn_agent`. They see none of this conve
 | `message` | The brief. Long briefs go to a file under the notes directory and the message points to it |
 | `model`, `reasoning_effort` | The role's resolved values; omit a value the config leaves out |
 | `fork_turns` | Always `"none"`. The default copies this whole conversation into the agent, which defeats a clean brief |
+%% agy
+| `TypeName` | `"self"` for write-enabled workers; built-in `"research"` for offline read-only code exploration (no network); or a custom read-only type defined once per session with `define_subagent` (`EnableWriteTools: false`, `EnableSubagentTools: false`) for `reviewer`, `committee`, and read-only web research |
+| `Role` | Short 2–5 word title for role and unit, e.g. `Worker: unit B parser`, `Reviewer: diff check` |
+| `Model` | The role's resolved tier (`inherit`, `flash_lite`, `flash`, `pro`); omit for `inherit` |
+| `Prompt` | The brief. Long briefs go to a file under the notes directory and the prompt points to it |
+| `Workspace` | `"share"` for an independent unit that runs in parallel; omit (`"inherit"`) for serial units, reviews, research and the committee |
 %% end
 
 %% cc
 Start parallel units with several Agent calls in one message.
 %% codex
 Subagents can start subagents of their own. Every brief forbids it: all dispatching stays in this session.
+%% agy
+Start parallel units with several `invoke_subagent` calls in one turn. Every brief forbids spawning nested subagents: all dispatching stays in this session.
+
+A `Workspace: "share"` subagent works in its own shared-repo working copy (similar to a git worktree). Have the worker report its workspace path and branch, and record both in `session.json` before dispatching anything that depends on them. Killing a subagent with `manage_subagents` deletes its shared workspace, so always land or merge its commits first.
 %% end
 
 %% cc
@@ -54,11 +66,15 @@ git worktree add -b <branch> <path> <full baseline SHA>
 Background subagents notify this session when they finish. Wait for the notification; don't poll, and don't describe a result before it arrives. While agents run, keep to orchestration work that doesn't depend on them, or tell the user what is running and stop.
 %% codex
 This session isn't woken in the background, so it waits actively: call `wait_agent` with a long timeout (up to 3,600,000 ms) and repeat until every agent it waits on has finished. On each timeout, read the notes for progress and tell the user in one line what is still running. Don't describe a result before the agent returns it.
+%% agy
+Subagents run in the background and wake this session automatically when they finish or send a message. Wait for the notification; don't poll, and don't describe a result before it arrives. While agents run, keep to orchestration work that doesn't depend on them, or tell the user what is running and stop calling tools.
 %% end
 
 %% cc
 ## Follow-ups
 %% codex
+## Follow-ups and stopping
+%% agy
 ## Follow-ups and stopping
 %% end
 
@@ -68,6 +84,11 @@ This session isn't woken in the background, so it waits actively: call `wait_age
 - `followup_task` sends a message and starts a turn: use it for clarifying questions and missing information.
 - `send_message` queues a message without starting a turn.
 - `interrupt_agent` stops a runaway turn.
+
+Review fixes always go to a fresh worker, never back to the author.
+%% agy
+- `send_message(Recipient=<conversationId>, Message=...)` continues a subagent with its context: use it for clarifying questions and missing information.
+- `manage_subagents(Action="list" | "kill" | "kill_all")` inspects live subagents or stops a runaway one. Remember that killing a subagent deletes its shared/branched workspace.
 
 Review fixes always go to a fresh worker, never back to the author.
 %% end
@@ -93,6 +114,8 @@ The review method reports two axes, Standards and Spec. Without a ticket, the co
   "host": "claude-code",
 %% codex
   "host": "codex",
+%% agy
+  "host": "antigravity",
 %% end
   "skill": "native-routed-{host}",
   "topic": "<topic>",
@@ -101,6 +124,9 @@ The review method reports two axes, Standards and Spec. Without a ticket, the co
   "sessionName": "<this session's name from ListAgents>",
 %% codex
   "sessionId": "<value of CODEX_THREAD_ID>",
+%% agy
+  "conversationId": "<this session's Conversation ID>",
+  "appDataDir": "<this session's App Data Directory>",
 %% end
   "repo": "<git rev-parse --show-toplevel>",
   "baseline": "<full SHA>",
@@ -115,6 +141,8 @@ The review method reports two axes, Standards and Spec. Without a ticket, the co
 - `sessionName` is the name `ListAgents` reports for this session ("This session is …"). If `ListAgents` isn't available, write `null`; the watch can then report on the run but not relay to it.
 %% codex
 - Take the id from `CODEX_THREAD_ID` only. Other session variables in the environment, such as `CLAUDE_CODE_SESSION_ID`, can be inherited from a parent process and don't identify this session. If `CODEX_THREAD_ID` is unset, write `null`; the watch can then report on the run but not relay to it.
+%% agy
+- `conversationId` and `appDataDir` come from this session's runtime context (`Conversation ID` and `App Data Directory`). `native-watch-agy` uses them to read `<appDataDir>/brain/<conversationId>/.system_generated/logs/transcript.jsonl` and build `conversation://<conversationId>` links. If either is unavailable, write `null`.
 %% end
 - Update `worktrees` as they are created and removed, and set `status` to `done` or `stopped` at wrap-up.
 - Write the whole file to `session.json.tmp`, then rename it over `session.json`.

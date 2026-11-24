@@ -26,10 +26,10 @@ while IFS= read -r skill_md; do
   fi
 done < <(find skills -name SKILL.md | sort)
 
-# Twin skills come in pairs: every -cc skill has a -codex twin and the reverse.
-for dir in skills/native-routed/*-cc skills/native-routed/*-codex; do
-  base=${dir%-cc}; base=${base%-codex}
-  [ -d "$base-cc" ] && [ -d "$base-codex" ] || fail "$dir has no twin"
+# Native skills come in host sets: every -cc, -codex and -agy skill has its siblings.
+for dir in skills/native-routed/*-cc skills/native-routed/*-codex skills/native-routed/*-agy; do
+  base=${dir%-cc}; base=${base%-codex}; base=${base%-agy}
+  [ -d "$base-cc" ] && [ -d "$base-codex" ] && [ -d "$base-agy" ] || fail "$dir is missing a host sibling"
 done
 
 # Group directories must not contain a SKILL.md of their own.
@@ -71,7 +71,7 @@ scripts/test-live-agents.sh || fail "live-agents tests failed"
 
 # Routed skills keep the sections other skills and the watch rely on. Rule text lives in the shared
 # references (src/shared/routed/); a skill must point at each of them, and each must exist.
-for skill_md in skills/paseo-routed/paseo-routed/SKILL.md skills/native-routed/native-routed-{cc,codex}/SKILL.md; do
+for skill_md in skills/paseo-routed/paseo-routed/SKILL.md skills/native-routed/native-routed-{cc,codex,agy}/SKILL.md; do
   for required in '## Acceptance' '## Report' 'rerun its command yourself' 'progress.md' 'Retry a failed agent by cause' 'references/principles.md' 'references/brief.md' 'references/acceptance.md' 'references/report.md' 'references/reviewer-use.md'; do
     grep -qF -- "$required" "$skill_md" || fail "$skill_md: missing '$required'"
   done
@@ -82,7 +82,7 @@ done
 # A routed SKILL.md carries host steps and pointers. Rule text belongs in src/shared/routed/, so a new
 # rule is written once and every host gets it; this cap makes the next rule go there.
 skill_md_word_limit=1700
-for skill_md in skills/paseo-routed/paseo-routed/SKILL.md skills/native-routed/native-routed-{cc,codex}/SKILL.md; do
+for skill_md in skills/paseo-routed/paseo-routed/SKILL.md skills/native-routed/native-routed-{cc,codex,agy}/SKILL.md; do
   words=$(wc -w < "$skill_md")
   [ "$words" -le "$skill_md_word_limit" ] || fail "$skill_md: $words words (max $skill_md_word_limit); move rule text to src/shared/routed/ and run scripts/render.sh"
 done
@@ -91,10 +91,10 @@ grep -qF '| Case | The reviewer does |' src/shared/routed/reviewer-use.md || fai
 grep -qF '| Network or transport error' src/shared/routed/brief.md || fail "brief.md: missing the stop-condition table"
 grep -qF '**inconclusive**' src/shared/routed/acceptance.md || fail "acceptance.md: missing the verdict definitions"
 grep -qF 'consolidated brief' src/shared/routed/brief.md || fail "brief.md: missing the consolidated-brief rule"
-for skill_md in skills/native-routed/native-routed-{cc,codex}/SKILL.md; do
+for skill_md in skills/native-routed/native-routed-{cc,codex,agy}/SKILL.md; do
   grep -qF 'session.json' "$skill_md" || fail "$skill_md: missing 'session.json'"
 done
-for review in skills/paseo-routed/paseo-routed/references/review.md skills/native-routed/native-routed-{cc,codex}/references/review.md; do
+for review in skills/paseo-routed/paseo-routed/references/review.md skills/native-routed/native-routed-{cc,codex,agy}/references/review.md; do
   grep -qF '## 5. Prove each finding' "$review" || fail "$review: missing the proof step"
 done
 

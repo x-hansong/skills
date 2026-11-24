@@ -10,11 +10,16 @@ The user answers with an id (`D3 a`), quotes a card, or names a run ("tell the p
 %% cc
 2. Re-check the session: its `ListAgents` status and the tail of its transcript. If it moved on since the card was written, tell the user what changed and confirm the answer still applies.
 3. Send with `SendMessage` to the run's `sessionName`, using the template below. A run whose `sessionName` is `null`, or whose session has ended, can't be reached: say so and give the user the message to paste when they reopen it.
+4. Mark the decision `relayed` with the user's answer as `resolution`. Tell the user in one or two lines what was sent and what will come back.
 %% codex
 2. Re-check the session: the tail of its rollout file. If it moved on since the card was written, tell the user what changed and confirm the answer still applies.
 3. Send with `codex queue --thread <sessionId> --message <text>`, passing the text as one safely quoted argument. Don't add `--resume` unless the user asks for it: without it the message waits in the thread's queue until the user opens that session; with it, Codex resumes the thread in the background and runs the message unattended. Tell the user which happened. A run whose `sessionId` is `null` can't be reached: say so and give the user the message to paste.
-%% end
 4. Mark the decision `relayed` with the user's answer as `resolution`. Tell the user in one or two lines what was sent and what will come back.
+%% agy
+2. Re-check the session: the tail of its transcript. If it moved on since the card was written, tell the user what changed and confirm the answer still applies.
+3. Antigravity has no cross-session relay tool for independent top-level conversations. Format the answer using the template below, show it as a ready-to-paste block, and include the `[<topic>](conversation://<conversationId>)` link so the user can paste it directly into that session.
+4. Keep the decision `open` (or record the drafted answer in `resolution`) until the next tick sees the session move past it.
+%% end
 
 ```text
 User decision on your question "<question, one line>": <the answer, in the user's words where possible>.
@@ -45,6 +50,8 @@ A rule that conflicts with a project's own rules (for example a repo that requir
 - Answer from state first, then the runs' `scope.md` and notes, `git log`, and the transcripts. For "today" questions, read enough of the transcript and notes to cover the period.
 %% codex
 - Answer from state first, then the runs' `scope.md` and notes, `git log`, and the rollout files. For "today" questions, read enough of the rollout file and notes to cover the period.
+%% agy
+- Answer from state first, then the runs' `scope.md` and notes, `git log`, and the transcripts. For "today" questions, read enough of the transcript and notes to cover the period.
 %% end
 - If no run matches, say so and name the closest ones; don't create one.
 - ETAs come only from evidence: measured throughput, remaining units in a plan, a running job's progress. Otherwise say no estimate is possible and why.
@@ -56,6 +63,8 @@ A rule that conflicts with a project's own rules (for example a repo that requir
 - "Also watch `<session name>`": add to `pinned`. A pinned session without a run directory is watched through `ListAgents` and its transcript only.
 %% codex
 - "Also watch `<thread id>`": add to `pinned`. A pinned session without a run directory is watched through its rollout file only.
+%% agy
+- "Also watch `<conversation id>`": add to `pinned`. A pinned session without a run directory is watched through its transcript file only.
 %% end
 - "Stop watching `<topic>`" covers the run's probes too: drop the probes it owns, and say which.
 
@@ -78,4 +87,6 @@ The user answers a **Quiet** line with `all`, some of the topics, or "keep `<top
 The watch desk doesn't do the work. For a new task, tell the user to start it in a new Claude Code session with `native-routed-{host}`; the run registers itself and shows up on the next tick. For a one-line instruction to an existing session, relay it as a decision without an id.
 %% codex
 The watch desk doesn't do the work. For a new task, tell the user to start it in a new Codex session with `native-routed-{host}`; the run registers itself and shows up on the next tick. For a one-line instruction to an existing session, relay it as a decision without an id.
+%% agy
+The watch desk doesn't do the work. For a new task, tell the user to start it in a new Antigravity session with `native-routed-{host}`; the run registers itself and shows up on the next tick.
 %% end

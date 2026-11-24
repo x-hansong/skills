@@ -1,0 +1,6 @@
+interface:
+  display_name: "Setup Native Routed (Antigravity)"
+  short_description: "Detect, suggest model tiers, and write the config the native-routed Antigravity skills use; rerun to check health"
+  default_prompt: "Use $native-routed-setup-agy to check and complete my setup."
+policy:
+  allow_implicit_invocation: false

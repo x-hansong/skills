@@ -43,6 +43,8 @@ All notable changes to this repository. Versions follow [Semantic Versioning](ht
 
 ### Added
 
+- Native Routed Antigravity host (`-agy`): `native-routed-agy`, `native-implement-routed-agy`, `native-implement-spec-routed-agy`, `native-routed-setup-agy`, `native-routed-guide-agy`, and read-only `native-watch-agy`, rendered from `src/native-routed/` alongside `-cc` and `-codex`. Uses `invoke_subagent` (`Workspace: "share"` for parallel units, `define_subagent` with `EnableWriteTools: false` for read-only reviewers/committee, 4-tier model config `inherit`/`flash_lite`/`flash`/`pro` with defaults `worker: inherit`, `reviewer: pro`, `committee: [pro, pro]`), and `schedule` for read-only watch patrols with `conversation://` links.
+
 - `paseo-routed` ships `scripts/live-agents.sh`, which prints the status of every agent under live resources in `progress.md` with one `paseo ls` call and exits 3 when one is idle, error, closed or missing. The orchestrator runs it at the start of every turn and before saying an agent is still running, so a finish notification that arrived mid-turn and went unanswered has a second trigger. The Waiting and Resume sections and `references/paseo-access.md` carry the rule.
 
 - `paseo-routed` ships `scripts/set-progress.sh`, which appends to or replaces one section of `progress.md` (a heading section or a label such as `Current step`), reads lines from standard input when none are given, and refuses a result over 40 lines. Its tests run in `scripts/check.sh`.

@@ -16,12 +16,20 @@
 | 拆成票据、带阻塞关系的 spec | `$native-implement-spec-routed-{host} <spec>` | 就绪的票据在各自的 worktree 里并行实现，合到一条集成分支，最后统一审查 |
 | 同时跑着好几个 routed 会话，记不住各自进展 | `$native-watch-{host} start` | heartbeat 自动化（Codex 应用）或手动 `now` 巡检已登记的运行，只报变化，给每个待决策项重建背景，并转达你的决定。`$native-watch-{host} stop` 结束 |
 | 想换模型，或者某处坏了 | `$native-routed-setup-{host}` | 检测、给出模型建议、你确认后写入、复检。`$native-routed-setup-{host} check` 只出报告 |
+%% agy
+| 一个任务、问题或粗略想法，还没有方案 | `/native-routed-{host} <任务>` | 主会话根据 worker 的探索结果定方案，再派发实现和审查 |
+| 已经定好的方案、一份 spec 或一张票据 | `/native-implement-routed-{host} <方案或票据>` | 先写测试、审查、提交，worker 实现，只读 reviewer 审查 |
+| 拆成票据、带阻塞关系的 spec | `/native-implement-spec-routed-{host} <spec>` | 就绪的票据在各自的共享工作区里并行实现，合到一条集成分支，最后统一审查 |
+| 同时跑着好几个 routed 会话，记不住各自进展 | `/native-watch-{host} start` | 用 `schedule` 定时只读巡检已登记的运行，只报变化，给每个待决策项重建背景并附上会话跳转链接。`/native-watch-{host} stop` 结束 |
+| 想换模型档位，或者某处坏了 | `/native-routed-setup-{host}` | 检测、给出档位建议、你确认后写入、复检。`/native-routed-setup-{host} check` 只出报告 |
 %% end
 
 %% cc
 做一个功能的常见路径：先讨论或 grill 想法 → `to-spec` → `to-tickets` → `/native-implement-spec-routed-{host}`。单个改动：在对话里定好方案 → `/native-implement-routed-{host}`。
 %% codex
 做一个功能的常见路径：先讨论或 grill 想法 → `to-spec` → `to-tickets` → `$native-implement-spec-routed-{host}`。单个改动：在对话里定好方案 → `$native-implement-routed-{host}`。
+%% agy
+做一个功能的常见路径：先讨论或 grill 想法 → `to-spec` → `to-tickets` → `/native-implement-spec-routed-{host}`。单个改动：在对话里定好方案 → `/native-implement-routed-{host}`。
 %% end
 
 ## 角色
@@ -35,6 +43,8 @@
 这些角色都是用 Claude Code 的 Agent 工具起的子代理。
 %% codex
 这些角色都是用 Codex 的 `spawn_agent` 起的子代理，不带主会话的对话历史。
+%% agy
+这些角色都是用 Antigravity 的 `invoke_subagent` 起的子代理（reviewer 和委员会通过 `define_subagent` 强制禁用写工具）。
 %% end
 
 ## 模型
@@ -49,15 +59,23 @@
 | worker | 当前会话的模型 | 配置里的 `codex.worker`，或 `--worker <模型>[/<effort>]` |
 | reviewer | 无，由 setup 设置 | `codex.reviewer`，或 `--reviewer <模型>[/<effort>]` |
 | 委员会 | 无，由 setup 设置 | `codex.committee` |
+%% agy
+| worker | `inherit`（当前会话的模型） | 配置里的 `agy.worker`，或 `--worker <档位>` |
+| reviewer | `pro` | `agy.reviewer`，或 `--reviewer <档位>` |
+| 委员会 | `pro` 和 `pro` | `agy.committee` |
 %% end
 
 %% cc
 配置文件是 `~/.native-routed/config.yaml`，由 `/native-routed-setup-{host}` 写入。取值是 Agent 工具的 `model` 参数接受的值。显式传的 `model` 会覆盖 `CLAUDE_CODE_SUBAGENT_MODEL`，reviewer 就是靠这一点用上比 worker 更强的模型。
-%% codex
-配置文件是 `~/.native-routed/config.yaml`，由 `$native-routed-setup-{host}` 写入。不同机器、不同账号能用的模型名不一样，所以技能里不写死任何模型：setup 会读 `spawn_agent` 能选的模型，给 reviewer 推荐一个强模型，给委员会推荐两个。没有这份配置，routed 技能会停下来，提示先跑 setup。
-%% end
 
 `budget`（`small`、`medium`、`large`、`unlimited`）统一设定没单独写 effort 的角色用多大推理强度，`--budget <档位>` 只改这一次运行。角色的模型写 `inherit` 表示不传模型参数。运行中如果某个已配置的模型起不来，会按固定顺序降级，并在报告里列出来。
+%% codex
+配置文件是 `~/.native-routed/config.yaml`，由 `$native-routed-setup-{host}` 写入。不同机器、不同账号能用的模型名不一样，所以技能里不写死任何模型：setup 会读 `spawn_agent` 能选的模型，给 reviewer 推荐一个强模型，给委员会推荐两个。没有这份配置，routed 技能会停下来，提示先跑 setup。
+
+`budget`（`small`、`medium`、`large`、`unlimited`）统一设定没单独写 effort 的角色用多大推理强度，`--budget <档位>` 只改这一次运行。角色的模型写 `inherit` 表示不传模型参数。运行中如果某个已配置的模型起不来，会按固定顺序降级，并在报告里列出来。
+%% agy
+配置文件是 `~/.native-routed/config.yaml`，由 `/native-routed-setup-{host}` 写入。取值是 `invoke_subagent` 接受的档位（`inherit`、`flash_lite`、`flash`、`pro`）；Antigravity 由后端动态解析各档位，没有单独的 `effort` 参数。`inherit` 表示省略 `Model`，沿用主会话的模型。运行中如果某个档位起不来，会按固定顺序降级，并在报告里列出来。
+%% end
 
 ## 常见问题
 
@@ -65,11 +83,19 @@
 **和 paseo-routed 有什么区别？** 不需要 Paseo daemon、profile 和 roster：角色都是 Claude Code 的子代理，模型由一份很小的配置决定。代价是子代理随主会话结束，审查也不能换别的外壳来做。
 %% codex
 **和 paseo-routed 有什么区别？** 不需要 Paseo daemon、profile 和 roster：角色都是 Codex 的子代理，模型由一份很小的配置决定。代价是子代理随主会话结束，审查也不能换别的外壳来做。
+%% agy
+**和 paseo-routed 有什么区别？** 不需要 Paseo daemon、profile 和 roster：角色都是 Antigravity 的子代理，模型档位由一份很小的配置（或默认值）决定。代价是子代理随主会话结束，且 `invoke_subagent` 只暴露 4 个档位，不能指定跨厂商的具体模型。
 %% end
 
 **笔记放在哪？** `~/.native-routed/notes/<主题>/`，在仓库外面。所有子代理都能读，也不会被提交进仓库。里面的 `session.json` 让 `native-watch-{host}` 能找到这次运行。
 
+%% cc
 **reviewer 能写文件吗？** 工具层面能。审查简报会写明只读，每次审查完主会话都会检查 `git status`。
+%% codex
+**reviewer 能写文件吗？** 工具层面能。审查简报会写明只读，每次审查完主会话都会检查 `git status`。
+%% agy
+**reviewer 能写文件吗？** 不能——reviewer 和委员会作为自定义只读子代理运行（`EnableWriteTools: false`），且每次审查完主会话仍会检查 `git status`。
+%% end
 
 **跑到一半停了。** 说“继续”。子代理活不过重启，主会话会读笔记，检查各个 worktree 的 `git log` 和 `git status`，再把没做完的重新派出去。
 
@@ -81,4 +107,6 @@
 **watch 不会自己巡检。** 定时巡检要用 `automation_update` 工具，Codex 应用里有，CLI 里没有。在 CLI 里想看汇报，就跑 `$native-watch-{host} now`。
 
 **转达的决定没有执行。** 转达用的是不带 `--resume` 的 `codex queue`，消息会等你打开那个会话才执行。想让它无人值守地跑，就让 watch 帮你 resume。
+%% agy
+**watch 能直接把我的决定发给其他会话吗？** 不能——Antigravity 没有面向独立顶层会话的跨会话转发工具。`native-watch-{host}` 是只读巡检：它给你提供 `conversation://` 跳转链接和可直接粘贴的回复文本，由你切到目标会话回复。
 %% end

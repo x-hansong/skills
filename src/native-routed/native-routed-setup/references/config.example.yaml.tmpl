@@ -14,6 +14,8 @@ codex:
   # Written by native-routed-setup-codex. Model names come from that host's spawn_agent.
 %% codex
   # Written by native-routed-setup-{host}. Model names come from that host's spawn_agent.
+%% agy
+  # Written by native-routed-setup-codex. Model names come from that host's spawn_agent.
 %% end
   # budget: medium
   # worker: { effort: medium }
@@ -21,3 +23,9 @@ codex:
   # committee:
   #   - { model: <strong-model>, effort: high }
   #   - { model: <other-strong-model>, effort: high }
+
+agy:
+  # Tiers accepted by Antigravity's invoke_subagent: inherit | flash_lite | flash | pro
+  # worker: inherit          # optional; omit or `inherit` for this session's model
+  reviewer: pro
+  committee: [pro, pro]      # two or more entries, one member each

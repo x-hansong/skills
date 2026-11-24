@@ -6,6 +6,9 @@ argument-hint: "[check | budget=<budget> | <role>=<model>[/<effort>] ...]"
 %% codex
 description: "Set up, or health-check, what the native-routed Codex skills need: the codex section of ~/.native-routed/config.yaml (budget, and which model and reasoning effort play worker, reviewer and committee), the multi_agent feature, the notes directory, and the skills they depend on. Detects what exists, suggests defaults from the models this Codex offers, writes only after confirmation, and re-checks. Required before the first native-routed-{host} run; rerunning is the health check."
 argument-hint: "[check | budget=<budget> | <role>=<model>[/<effort>] ...]"
+%% agy
+description: "Set up, or health-check, what the native-routed Antigravity skills need: the agy section of ~/.native-routed/config.yaml (which model tier plays worker, reviewer and committee), the notes directory, the host tools the skills use, and the skills they depend on. Detects what exists, suggests defaults, writes only after confirmation, and re-checks. Safe to rerun; rerunning is the health check."
+argument-hint: "[check | <role>=<tier> ...]"
 %% end
 disable-model-invocation: true
 license: MIT
@@ -13,6 +16,8 @@ license: MIT
 compatibility: "Claude Code only, on macOS or Linux. No Paseo needed."
 %% codex
 compatibility: "Codex only, on macOS or Linux. No Paseo needed."
+%% agy
+compatibility: "Antigravity only, on macOS or Linux. No Paseo needed."
 %% end
 metadata:
   author: x-hansong
@@ -22,6 +27,8 @@ metadata:
 # Setup Native Routed (Claude Code)
 %% codex
 # Setup Native Routed (Codex)
+%% agy
+# Setup Native Routed (Antigravity)
 %% end
 
 Get this machine ready for `native-routed-{host}`, `native-implement-routed-{host}`, `native-implement-spec-routed-{host}` and `native-watch-{host}`, or check that it still is. Reply in the user's language.
@@ -30,6 +37,8 @@ Get this machine ready for `native-routed-{host}`, `native-implement-routed-{hos
 The routed skills run without a config: they fall back to the defaults in their model reference. This skill writes a config when the user wants different models, and checks everything else either way.
 %% codex
 The routed skills stop without a `codex:` config: model names differ between machines and accounts, so they ship no defaults. This skill suggests values from what this Codex actually offers and writes them after the user confirms.
+%% agy
+The routed skills run without a config: they fall back to the tier defaults (`worker: inherit`, `reviewer: pro`, `committee: [pro, pro]`). This skill writes an `agy:` section when the user wants different tiers, and checks everything else either way.
 %% end
 
 Explore read-only, present what you found, propose a plan, confirm with the user, then write and re-check.
@@ -39,6 +48,8 @@ Explore read-only, present what you found, propose a plan, confirm with the user
 - `budget=<budget>` and `<role>=<model>[/<effort>]` arguments (`budget=medium`, `worker=inherit`, `reviewer=opus/xhigh`, `committee=opus,fable`): skip the suggestions and plan exactly these changes; still confirm before writing.
 %% codex
 - `budget=<budget>` and `<role>=<model>[/<effort>]` arguments (`budget=medium`, `reviewer=<model>/high`, `committee=<model>/high,<model>/high`): skip the suggestions and plan exactly these changes; still confirm before writing.
+%% agy
+- `<role>=<tier>` arguments (`worker=flash`, `reviewer=pro`, `committee=pro,pro`): skip the suggestions and plan exactly these changes; still confirm before writing.
 %% end
 
 ## 1. Detect (read-only)
@@ -51,6 +62,8 @@ Run every check in [detection](references/detect.md) and keep the raw results. D
 Show one table, one row per check: ✅ ready, ⚠️ partial, ❌ missing, with the evidence in a few words. Then summarise in one line, for example "7 of 9 ready, 1 partial, 1 missing".
 %% codex
 Show one table, one row per check: ✅ ready, ⚠️ partial, ❌ missing, with the evidence in a few words. Then summarise in one line, for example "6 of 9 ready, 1 partial, 2 missing".
+%% agy
+Show one table, one row per check: ✅ ready, ⚠️ partial, ❌ missing, with the evidence in a few words. Then summarise in one line, for example "6 of 7 ready, 1 partial".
 %% end
 
 If everything is ✅ and the user asked for nothing else, say so and stop. That is the health-check result.
@@ -69,6 +82,11 @@ For every ⚠️ and ❌, and for any role the user wants changed, propose the s
   - `worker`: leave `model` unset so it uses this session's model; effort unset, or the session's default effort;
   - `reviewer`: the strongest reasoning model offered, at `high` effort, ideally a different model from the worker's;
   - `committee`: two strong models at `high`, different from each other when possible; each extra entry adds one more member to every committee run.
+%% agy
+- **Model tiers.** Suggest one tier per role from the values `invoke_subagent` accepts (`inherit`, `flash_lite`, `flash`, `pro`), with one sentence of reasoning each:
+  - `worker`: `inherit` (or `flash` if the user wants faster, cheaper implementation runs);
+  - `reviewer`: `pro`, so reviews and diagnosis always run on the strong tier;
+  - `committee`: `[pro, pro]`; `invoke_subagent` exposes only one strong tier, so independence comes from separate clean contexts and contrasting briefs.
 %% end
 
 %% cc
@@ -83,6 +101,9 @@ For every ⚠️ and ❌, and for any role the user wants changed, propose the s
 - **Fill gaps only.** Never remove an existing key. Changing an existing value needs its own line in the plan with the old and new value. Leave the `cc:` section and any other section untouched.
 - **Feature.** If `multi_agent` is off, propose `codex features enable multi_agent` (or the equivalent `config.toml` line the CLI reports), backing up `config.toml` first. A new session is needed before the routed skills can use it.
 - **Skills.** Missing skills are installed with `npx skills add … -a codex`; ask once for scope (`-g` global or project).
+%% agy
+- **Fill gaps only.** Never remove an existing key. Changing an existing value needs its own line in the plan with the old and new value. Leave the `cc:`, `codex:` and any other sections untouched.
+- **Skills.** Missing skills are installed into Antigravity's global (`~/.gemini/config/skills/`) or project (`.agents/skills/`) skills directory, or via `npx skills add x-hansong/skills --skill <name>`; ask once for scope.
 %% end
 
 Show the whole plan, then ask the user to confirm or edit it. Don't write until they confirm.
@@ -103,6 +124,11 @@ Apply the confirmed plan in this order, stopping at the first failure and report
 3. **Config:** write the new file to `config.yaml.tmp`, then rename it over `config.yaml`. The shape is in [config example](references/config.example.yaml). A new file gets `version: 1`.
 4. **Notes directory:** create `~/.native-routed/notes/` if missing.
 5. **Skills:** run the confirmed `npx skills add` commands.
+%% agy
+1. **Back up** `~/.native-routed/config.yaml`, when it exists, to `config.yaml.bak-<timestamp>` in the same directory.
+2. **Config:** write the new file to `config.yaml.tmp`, then rename it over `config.yaml`. The shape is in [config example](references/config.example.yaml). A new file gets `version: 1`.
+3. **Notes directory:** create `~/.native-routed/notes/` if missing.
+4. **Skills:** run the confirmed install commands.
 %% end
 
 ## 5. Re-check
@@ -113,4 +139,6 @@ Run the detection again and show the new table next to the old one. Everything t
 End with one line on how to override a model for a single run (`--reviewer <model>`), then point to `native-routed-guide-{host}` for a first run.
 %% codex
 End with one line on how to override a model for a single run (`--reviewer <model>/<effort>`), then point to `native-routed-guide-{host}` for a first run.
+%% agy
+End with one line on how to override a tier for a single run (`--worker flash` or `--reviewer pro`), then point to `native-routed-guide-{host}` for a first run.
 %% end

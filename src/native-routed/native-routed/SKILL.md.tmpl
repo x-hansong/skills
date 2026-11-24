@@ -6,12 +6,17 @@ argument-hint: "[--worker <model>[/<effort>]] [--reviewer <model>[/<effort>]] [-
 %% codex
 description: "Run a task in Codex with a division of labour and no Paseo: this session designs and orchestrates, a worker subagent explores, researches, implements, merges and fixes, and a separate reviewer subagent on a stronger model reviews and diagnoses. Uses Codex's built-in spawn_agent only. Use when the user asks for routed or delegated execution inside Codex without Paseo. No spec or tickets required."
 argument-hint: "[--worker <model>[/<effort>]] [--reviewer <model>[/<effort>]] [--budget <budget>] <task, plan path or ticket reference>"
+%% agy
+description: "Run a task in Antigravity with a division of labour and no Paseo: this session designs and orchestrates, a worker subagent explores, researches, implements, merges and fixes, and a separate read-only reviewer subagent on a stronger tier reviews and diagnoses. Uses Antigravity's built-in subagent tools only. Use when the user asks for routed or delegated execution inside Antigravity without Paseo. No spec or tickets required."
+argument-hint: "[--worker <tier>] [--reviewer <tier>] <task, plan path or ticket reference>"
 %% end
 license: MIT
 %% cc
 compatibility: "Claude Code only, inside a git repository. Optional ~/.native-routed/config.yaml written by native-routed-setup-{host}."
 %% codex
 compatibility: "Codex only, with the multi_agent feature on, inside a git repository. Requires ~/.native-routed/config.yaml written by native-routed-setup-{host}."
+%% agy
+compatibility: "Antigravity only, inside a git repository. Optional ~/.native-routed/config.yaml written by native-routed-setup-{host}."
 %% end
 metadata:
   author: x-hansong
@@ -21,6 +26,8 @@ metadata:
 # Native routed execution (Claude Code)
 %% codex
 # Native routed execution (Codex)
+%% agy
+# Native routed execution (Antigravity)
 %% end
 
 **Task:** $ARGUMENTS
@@ -39,6 +46,8 @@ The task can be a description, a plan just agreed in conversation, a file path, 
 Every role is a subagent started with the Agent tool. Which model plays each role is resolved in [models](references/models.md). The reviewer runs only in the cases listed in [when the reviewer runs](references/reviewer-use.md). How to start, wait on and pass methods to subagents is in [dispatch](references/dispatch.md).
 %% codex
 Every role is a subagent started with `spawn_agent`. Which model plays each role is resolved in [models](references/models.md). The reviewer runs only in the cases listed in [when the reviewer runs](references/reviewer-use.md). How to start, wait on and pass methods to subagents is in [dispatch](references/dispatch.md).
+%% agy
+Every role is a subagent started with `invoke_subagent` (with `define_subagent` used to enforce read-only tools for reviewers and committee members). Which model tier plays each role is resolved in [models](references/models.md). The reviewer runs only in the cases listed in [when the reviewer runs](references/reviewer-use.md). How to start, wait on and pass methods to subagents is in [dispatch](references/dispatch.md).
 %% end
 
 ## Steps
@@ -47,6 +56,8 @@ Every role is a subagent started with `spawn_agent`. Which model plays each role
 1. **Preflight.** Confirm this is a git repository (`git rev-parse --show-toplevel`) and record the full baseline SHA. If it isn't, stop and say so. Resolve the models per [models](references/models.md).
 %% codex
 1. **Preflight.** Confirm this is a git repository (`git rev-parse --show-toplevel`) and record the full baseline SHA, and that `spawn_agent` and `wait_agent` are available in this session (they need the `multi_agent` feature). If either check fails, stop and say so. Resolve the models per [models](references/models.md); without a config, stop and point to `native-routed-setup-{host}`.
+%% agy
+1. **Preflight.** Confirm this is a git repository (`git rev-parse --show-toplevel`) and record the full baseline SHA, and that `invoke_subagent` is available in this session. If either check fails, stop and say so. Resolve the model tiers per [models](references/models.md).
 %% end
 2. **Scope.** In your first reply, tell the user in your own words the goal, the problem it solves and the smallest change you expect to meet it, then carry on without waiting; if the evidence rules out what the user asked for, show it and stop. Restate the scope and a **checkable done-condition** in two or three sentences, and write them to `~/.native-routed/notes/<topic>/scope.md`, outside the repo. Record the resolved models there, and copy [test discipline](references/tests.md), [review method](references/review.md) and [design principles](references/principles.md) into the same directory. Write `session.json` in the same directory as [dispatch](references/dispatch.md#session-record) describes, so `native-watch-{host}` can find this run. Ask the user only when the scope is too vague to write a done-condition. Start `scope.md` with one keyword line naming the features, samples, modules and repositories the task touches, so a later search by any of them finds this directory. Name in the done-condition the surface the user checks (a command or page in the main checkout), not an agent's report. Keep `progress.md` in the same directory as the resume point: intent, current step, what is verified, agents and worktrees still live, project gates still open, next steps, key files and gotchas; rewrite it at every unit boundary and keep it under 40 lines. Agents append to `log.md` beside it; `progress.md` is yours alone. When a brief defers a project's delivery gate (a review page, a sync, a publish step), list the gate in `progress.md` until it is met, and report it as not verified if the task ends first.
    At any later fork, first ask whether running something would answer it (behaviour, output, layout, timing, whether a check separates); if so, dispatch a worker to try it and let the result decide. Ask the user only for a product or preference call no experiment settles. Otherwise proceed on a sensible default, and say which one and what the user could tell you to do instead.
@@ -58,6 +69,8 @@ Every role is a subagent started with `spawn_agent`. Which model plays each role
    - Independent units with disjoint files: one worker per unit, each started with `isolation: "worktree"`. A separate worker merges the branches and re-runs the relevant tests; no conflicts is not the same as verified. Add every worktree to `session.json`.
 %% codex
    - Independent units with disjoint files: one worker per unit, each in its own worktree and branch that this session creates with `git worktree add` before dispatch (see [dispatch](references/dispatch.md#worktrees)). A separate worker merges the branches and re-runs the relevant tests; no conflicts is not the same as verified. Add every worktree to `session.json`.
+%% agy
+   - Independent units with disjoint files: one worker per unit, each started with `Workspace: "share"` (a shared-repo working copy, like a git worktree). A separate worker merges the branches and re-runs the relevant tests; no conflicts is not the same as verified. Land or merge a subagent's commits before killing it, since killing deletes its shared workspace. Add every worktree to `session.json`.
 %% end
 4. **Brief.** Before writing any brief, read [brief rules](references/brief.md): contents, baseline refresh, the decided design, the pre-flight, what the agent delivers (including the write scope and `wait-job.sh`), the stop-condition table, and taking over or resuming an agent. A brief names the notes path and, for each repository the agent writes to, that worktree's absolute path. A subagent sees none of this conversation, so the brief must stand on its own.
 %% codex

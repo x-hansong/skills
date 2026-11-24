@@ -4,6 +4,8 @@
 Each role runs on a model the Agent tool accepts in its `model` parameter (aliases such as `opus`, `sonnet`, `haiku`, `fable`; check this session's Agent tool schema for the exact list) and, optionally, an effort its `effort` parameter accepts.
 %% codex
 Each role runs on a model and reasoning effort that `spawn_agent` accepts in its `model` and `reasoning_effort` parameters. Check this session's `spawn_agent` schema for the exact lists; model names differ between machines and accounts, so this skill ships none.
+%% agy
+Each role runs on a model tier that `invoke_subagent` accepts in its `Model` parameter: `inherit`, `flash_lite`, `flash`, or `pro`. Antigravity resolves each tier dynamically on the backend and has no separate `effort` parameter on `invoke_subagent`.
 %% end
 
 ## Sources, first match wins
@@ -15,6 +17,10 @@ Each role runs on a model and reasoning effort that `spawn_agent` accepts in its
 %% codex
 1. Arguments: `--worker <model>[/<effort>]`, `--reviewer <model>[/<effort>]`, `--budget <budget>` (remove them from the task text).
 2. The `codex:` section of `~/.native-routed/config.yaml`, written by `native-routed-setup-{host}`.
+%% agy
+1. Arguments: `--worker <tier>`, `--reviewer <tier>` (remove them from the task text).
+2. The `agy:` section of `~/.native-routed/config.yaml`, written by `native-routed-setup-{host}`.
+3. Defaults:
 %% end
 
 %% cc
@@ -27,20 +33,36 @@ Each role runs on a model and reasoning effort that `spawn_agent` accepts in its
 When `CLAUDE_CODE_SUBAGENT_MODEL` is set, a subagent started without `model` runs on it; an explicit `model` overrides it. So `inherit` follows that variable and an explicit model doesn't.
 %% codex
 There are no built-in defaults for `reviewer` and `committee`. If the config file or its `codex:` section is missing, stop and tell the user to run `native-routed-setup-{host}`. Don't pick a model yourself.
+%% agy
+| Role | Default | Why |
+| --- | --- | --- |
+| `worker` | `inherit` | Inherits this session's selected model |
+| `reviewer` | `pro` | Reviews and diagnosis always run on the strong tier |
+| `committee` | `pro` and `pro` | Two independent read-only `pro` subagents with contrasting briefs (root-cause vs challenge approach); `invoke_subagent` exposes only one strong tier, so cross-vendor diagnosis requires `paseo-routed` |
 %% end
 
 ## Values
 
+%% cc
 A role is a model, `inherit`, or `{ model: <model or inherit>, effort: <effort> }`. `committee` is a list of these.
 
-%% cc
 - `inherit` means no `model` parameter, so the subagent runs on the host's subagent default.
-%% codex
-- `inherit` means no `model` parameter, so the subagent runs on this session's model.
-%% end
 - `committee` has two or more entries, one member per entry, so its length sets how many members run.
 - Effort: the role's own `effort` wins; otherwise the budget's effort; with neither, leave the effort parameter out.
+%% codex
+A role is a model, `inherit`, or `{ model: <model or inherit>, effort: <effort> }`. `committee` is a list of these.
 
+- `inherit` means no `model` parameter, so the subagent runs on this session's model.
+- `committee` has two or more entries, one member per entry, so its length sets how many members run.
+- Effort: the role's own `effort` wins; otherwise the budget's effort; with neither, leave the effort parameter out.
+%% agy
+A role is one of `inherit`, `flash_lite`, `flash`, or `pro`. `committee` is a list of two or more of these.
+
+- `inherit` means omitting `Model`, so the subagent runs on this session's model.
+- `committee` has two or more entries, one member per entry, so its length sets how many members run.
+%% end
+
+%% cc
 ## Budget
 
 `budget` sets the effort of every role that doesn't set its own:
@@ -53,6 +75,20 @@ A role is a model, `inherit`, or `{ model: <model or inherit>, effort: <effort> 
 | `unlimited` | `max` |
 
 The ladder is `max` > `xhigh` > `high` > `medium` > `low`. When the host doesn't accept the budget's effort, use the highest effort it accepts below that one, and record the substitution.
+%% codex
+## Budget
+
+`budget` sets the effort of every role that doesn't set its own:
+
+| Budget | Effort |
+| --- | --- |
+| `small` | `medium` |
+| `medium` | `high` |
+| `large` | `xhigh` |
+| `unlimited` | `max` |
+
+The ladder is `max` > `xhigh` > `high` > `medium` > `low`. When the host doesn't accept the budget's effort, use the highest effort it accepts below that one, and record the substitution.
+%% end
 
 ## Config file
 
@@ -80,6 +116,16 @@ codex:
 cc:
   # written by native-routed-setup-cc; this skill ignores it
 ```
+%% agy
+```yaml
+version: 1
+agy:
+  worker: inherit        # optional: inherit | flash_lite | flash | pro
+  reviewer: pro
+  committee: [pro, pro]  # two or more entries
+cc:
+  # written by native-routed-setup-cc; this skill ignores it
+```
 %% end
 
 %% cc
@@ -91,6 +137,10 @@ cc:
 - `reviewer` and `committee` are required.
 - A file that doesn't parse, or `version` other than `1`: stop and tell the user the path and the error.
 - A model or effort that `spawn_agent` doesn't accept, an unknown `budget`, or a `committee` with fewer than two entries: stop and name the bad key. Suggest `native-routed-setup-{host} check`. Don't substitute another value.
+%% agy
+- A missing file or a missing `agy:` section means the defaults apply.
+- A file that doesn't parse, or `version` other than `1`: stop and tell the user the path and the error. Suggest `native-routed-setup-{host} check`.
+- A tier `invoke_subagent` doesn't accept (must be `inherit`, `flash_lite`, `flash`, or `pro`), or a `committee` with fewer than two entries: stop and name the bad key. Don't substitute another value.
 %% end
 
 ## Model rejected mid-run
@@ -103,10 +153,19 @@ A value that passed these checks can still fail when a subagent starts, for exam
 %% codex
 1. for a committee member or the reviewer, another committee entry; for the worker, `inherit`;
 2. `inherit`.
+%% agy
+1. the role's default from the table above, when it differs from the failed value;
+2. `inherit`.
 %% end
 
 Never fall back silently. Record each fallback (role, configured value, value used, the error) in `scope.md` and list it in the final report. When the reviewer falls back to the worker's model, say that the review is no longer independent.
 
 ## Record
 
+%% cc
 Write each role's resolved model and effort, and where they came from (argument, config, budget or default), to the run's `scope.md`.
+%% codex
+Write each role's resolved model and effort, and where they came from (argument, config, budget or default), to the run's `scope.md`.
+%% agy
+Write each role's resolved tier, and where it came from (argument, config or default), to the run's `scope.md`.
+%% end

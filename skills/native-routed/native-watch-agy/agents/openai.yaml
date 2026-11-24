@@ -1,0 +1,6 @@
+interface:
+  display_name: "Native Watch (Antigravity)"
+  short_description: "Read-only patrol of running native-routed sessions: rebuild decision context and link to each session"
+  default_prompt: "Use $native-watch-agy start to keep track of my routed sessions."
+policy:
+  allow_implicit_invocation: false

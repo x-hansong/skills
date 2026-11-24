@@ -1,6 +1,6 @@
 # skills
 
-[x-hansong](https://github.com/x-hansong) 维护的 Agent 技能，支持 Claude Code 和 Codex，用 [skills CLI](https://skills.sh/docs) 安装。
+[x-hansong](https://github.com/x-hansong) 维护的 Agent 技能，支持 Claude Code、Codex 和 Antigravity，用 [skills CLI](https://skills.sh/docs) 安装。
 
 [English](README.md)
 
@@ -68,33 +68,33 @@ notes_dir: ~/.paseo-routed/notes
 
 ## Native Routed
 
-同样的分工，但不依赖 Paseo，用的是各宿主自带的子代理。Claude Code 一套（`-cc`），Codex 一套（`-codex`），各自只在自己的宿主里运行，不互相调用。**worker** 子代理负责探索、实现和合并，**reviewer** 子代理用更强的模型做审查，同一个失败出现第二次时由两人**委员会**诊断。子代理随主会话结束，所以中断后从笔记和 git 恢复。
+同样的分工，但不依赖 Paseo，用的是各宿主自带的子代理。Claude Code 一套（`-cc`），Codex 一套（`-codex`），Antigravity 一套（`-agy`），各自只在自己的宿主里运行，不互相调用。**worker** 子代理负责探索、实现和合并，**reviewer** 子代理用更强的模型/档位做审查，同一个失败出现第二次时由两人**委员会**诊断。子代理随主会话结束，所以中断后从笔记和 git 恢复。
 
-| 技能（`-cc` / `-codex`） | 谁来调用 | 用途 |
+| 技能（`-cc` / `-codex` / `-agy`） | 谁来调用 | 用途 |
 | --- | --- | --- |
-| [`native-routed-setup-*`](skills/native-routed/native-routed-setup-cc/SKILL.md) | 你 | 选 worker、reviewer、委员会用的模型，以及体检。Codex 必须先跑一次 |
+| [`native-routed-setup-*`](skills/native-routed/native-routed-setup-cc/SKILL.md) | 你 | 选 worker、reviewer、委员会用的模型/档位，以及体检。Codex 必须先跑一次 |
 | [`native-routed-guide-*`](skills/native-routed/native-routed-guide-cc/SKILL.md) | 你或模型 | 该用哪个技能、模型怎么选、带你跑第一次 |
 | [`native-routed-*`](skills/native-routed/native-routed-cc/SKILL.md) | 你或模型 | 任意任务：主会话定方案，worker 探索和实现，reviewer 审查 |
 | [`native-implement-routed-*`](skills/native-routed/native-implement-routed-cc/SKILL.md) | 你 | 已定的方案、spec 或单张票据，先写测试，再审查、提交 |
 | [`native-implement-spec-routed-*`](skills/native-routed/native-implement-spec-routed-cc/SKILL.md) | 你 | 带票据依赖图的 spec：就绪的票据在各自的 worktree 里并行实现，合到一条集成分支，最后统一审查 |
-| [`native-watch-*`](skills/native-routed/native-watch-cc/SKILL.md) | 你 | 同时跑着很多 routed 会话时用：汇报变化，标出停摆的会话、探针盯着的后台任务停了的情况，以及缓存快失效的待决策项，给每个待决策项重建背景，再把你的决定转达回去 |
+| [`native-watch-*`](skills/native-routed/native-watch-cc/SKILL.md) | 你 | 同时跑着很多 routed 会话时用：汇报变化，标出停摆的会话、探针盯着的后台任务停了的情况，以及缓存快失效的待决策项，给每个待决策项重建背景，并转达你的决定（Antigravity 为只读巡检 + `conversation://` 跳转链接） |
 
-两个宿主的差别：
+三个宿主的差别：
 
-| | Claude Code | Codex |
-| --- | --- | --- |
-| 子代理 | Agent 工具；并行单元用 `isolation: "worktree"` | `spawn_agent`，传 `fork_turns: "none"`；worktree 由编排者创建 |
-| 模型 | 有默认值：reviewer `opus`，委员会 `opus` + `fable`；配置可选 | 没有默认值；先跑一次 setup，从 `spawn_agent` 能选的模型里挑 |
-| watch 巡检 | 巡检会话里的 `CronCreate` | Codex 应用里用 heartbeat 自动化；CLI 里手动 `now` |
-| watch 转达 | `SendMessage` | `codex queue` |
+| | Claude Code (`-cc`) | Codex (`-codex`) | Antigravity (`-agy`) |
+| --- | --- | --- | --- |
+| 子代理 | Agent 工具；并行单元用 `isolation: "worktree"` | `spawn_agent`，传 `fork_turns: "none"`；worktree 由编排者创建 | `invoke_subagent`；`define_subagent`（`EnableWriteTools: false`）实现工具级只读 reviewer；并行单元用 `Workspace: "share"` |
+| 模型 | 有默认值：reviewer `opus`，委员会 `opus` + `fable`；配置可选 | 没有默认值；先跑一次 setup，从 `spawn_agent` 能选的模型里挑 | 4 档位（`inherit`、`flash_lite`、`flash`、`pro`）；默认 worker `inherit`、reviewer `pro`、委员会 `[pro, pro]`；配置可选 |
+| watch 巡检 | 巡检会话里的 `CronCreate` | Codex 应用里用 heartbeat 自动化；CLI 里手动 `now` | 巡检会话里的 `schedule`（`CronExpression`） |
+| watch 转达 | `SendMessage` | `codex queue` | 只读巡检：`conversation://` 跳转链接 + 可直接粘贴的回复文本 |
 
 ### 依赖
 
-- Claude Code；或开启了 `multi_agent` 特性的 Codex
+- Claude Code；开启了 `multi_agent` 特性的 Codex；或 Antigravity（`agy`）
 
 装一个技能时，把它会加载的技能一起装上，且只用同一宿主的那套：
 
-| 技能（`-cc` / `-codex`） | 一起装 |
+| 技能（`-cc` / `-codex` / `-agy`） | 一起装 |
 | --- | --- |
 | `native-implement-routed-*`、`native-implement-spec-routed-*` | `native-routed-*` |
 | `native-routed-guide-*` | `native-routed-setup-*`、`native-routed-*` |
@@ -116,9 +116,14 @@ npx skills add x-hansong/skills -g -a codex \
   --skill native-routed-setup-codex --skill native-routed-guide-codex \
   --skill native-routed-codex --skill native-implement-routed-codex \
   --skill native-implement-spec-routed-codex --skill native-watch-codex
+
+npx skills add x-hansong/skills -g -a antigravity \
+  --skill native-routed-setup-agy --skill native-routed-guide-agy \
+  --skill native-routed-agy --skill native-implement-routed-agy \
+  --skill native-implement-spec-routed-agy --skill native-watch-agy
 ```
 
-装好后，在 Claude Code 里运行 `/native-routed-setup-cc`，在 Codex 里运行 `$native-routed-setup-codex`。
+装好后，在 Claude Code 里运行 `/native-routed-setup-cc`，在 Codex 里运行 `$native-routed-setup-codex`，在 Antigravity 里运行 `/native-routed-setup-agy`。
 
 ### 模型
 
@@ -135,20 +140,24 @@ codex:
   committee:
     - { model: <strong-model>, effort: high }
     - { model: <other-strong-model>, effort: high }
+agy:
+  worker: inherit           # 可选：inherit | flash_lite | flash | pro
+  reviewer: pro
+  committee: [pro, pro]
 ```
 
-`budget` 统一设定没单独写 effort 的角色的推理强度；`committee` 列表有几项就起几个成员。`--reviewer <模型>[/<effort>]` 和 `--budget <档位>` 只对这一次运行生效。运行中模型起不来时按固定顺序降级，报告里会写明。
+`budget` 在 `cc` 和 `codex` 上统一设定没单独写 effort 的角色的推理强度；`committee` 列表有几项就起几个成员。`--reviewer <模型>[/<effort>]`（`agy` 上为 `--reviewer <档位>`）和 `--budget <档位>` 只对这一次运行生效。运行中模型起不来时按固定顺序降级，报告里会写明。
 
 ## 使用方法
 
 下面的例子用 Paseo 版的命令名。用原生版时换成对应名字，Codex 里把开头的 `/` 换成 `$`：
 
-| 做什么 | Paseo | Claude Code 原生 | Codex 原生 |
-| --- | --- | --- | --- |
-| 任意任务 | `/paseo-routed` | `/native-routed-cc` | `$native-routed-codex` |
-| 按定好的方案实现 | `/implement-routed` | `/native-implement-routed-cc` | `$native-implement-routed-codex` |
-| 按 spec 和票据并行实现 | `/implement-spec-routed` | `/native-implement-spec-routed-cc` | `$native-implement-spec-routed-codex` |
-| 盯多个运行 | `/paseo-watch` | `/native-watch-cc` | `$native-watch-codex` |
+| 做什么 | Paseo | Claude Code 原生 | Codex 原生 | Antigravity 原生 |
+| --- | --- | --- | --- | --- |
+| 任意任务 | `/paseo-routed` | `/native-routed-cc` | `$native-routed-codex` | `/native-routed-agy` |
+| 按定好的方案实现 | `/implement-routed` | `/native-implement-routed-cc` | `$native-implement-routed-codex` | `/native-implement-routed-agy` |
+| 按 spec 和票据并行实现 | `/implement-spec-routed` | `/native-implement-spec-routed-cc` | `$native-implement-spec-routed-codex` | `/native-implement-spec-routed-agy` |
+| 盯多个运行 | `/paseo-watch` | `/native-watch-cc` | `$native-watch-codex` | `/native-watch-agy` |
 
 先判断需求大小。一个分支、一两次提交能做完，验收标准一两句话说得清，就是小需求。要拆成几张有先后关系的票据、涉及好几个模块，或者需要先统一术语、留下设计决策，就按大需求走。
 

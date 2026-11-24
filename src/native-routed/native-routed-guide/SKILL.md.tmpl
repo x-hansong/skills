@@ -4,6 +4,8 @@ name: native-routed-guide-{host}
 description: "Guide to the native-routed skill set for Claude Code (no Paseo): which of native-routed-{host}, native-implement-routed-{host}, native-implement-spec-routed-{host} or native-watch-{host} fits a situation, which models play worker, reviewer and committee and how to change them, and a guided first run. Use when the user asks how to use routed or delegated execution in Claude Code without Paseo, which native-routed skill to pick, or is getting started."
 %% codex
 description: "Guide to the native-routed skill set for Codex (no Paseo): which of native-routed-{host}, native-implement-routed-{host}, native-implement-spec-routed-{host} or native-watch-{host} fits a situation, which models play worker, reviewer and committee and how to change them, and a guided first run. Use when the user asks how to use routed or delegated execution in Codex without Paseo, which native-routed skill to pick, or is getting started."
+%% agy
+description: "Guide to the native-routed skill set for Antigravity (no Paseo): which of native-routed-{host}, native-implement-routed-{host}, native-implement-spec-routed-{host} or native-watch-{host} fits a situation, which model tiers play worker, reviewer and committee and how to change them, and a guided first run. Use when the user asks how to use routed or delegated execution in Antigravity without Paseo, which native-routed skill to pick, or is getting started."
 %% end
 disable-model-invocation: true
 license: MIT
@@ -11,6 +13,8 @@ license: MIT
 compatibility: "Claude Code only. Uses native-routed-setup-{host} for its readiness check."
 %% codex
 compatibility: "Codex only. Uses native-routed-setup-{host} for its readiness check."
+%% agy
+compatibility: "Antigravity only. Uses native-routed-setup-{host} for its readiness check."
 %% end
 metadata:
   author: x-hansong
@@ -20,6 +24,8 @@ metadata:
 # Native Routed guide (Claude Code)
 %% codex
 # Native Routed guide (Codex)
+%% agy
+# Native Routed guide (Antigravity)
 %% end
 
 Help the user pick and use the right native-routed skill. Reply in the user's language. For a Chinese-speaking user, use the `.zh-CN.md` versions of the references.
@@ -32,6 +38,8 @@ Before telling the user what a skill does, read that skill's `SKILL.md`. The sum
 Load the `native-routed-setup-{host}` skill in **check-only** mode (its `check` argument) and show its table. If any row the user's goal needs is not ✅, explain what's missing in one or two sentences and offer `/native-routed-setup-{host}` to fix it. Don't walk through a first run on a machine that isn't ready.
 %% codex
 Load the `native-routed-setup-{host}` skill in **check-only** mode (its `check` argument) and show its table. If any row the user's goal needs is not ✅, explain what's missing in one or two sentences and offer `$native-routed-setup-{host}` to fix it. Don't walk through a first run on a machine that isn't ready.
+%% agy
+Load the `native-routed-setup-{host}` skill in **check-only** mode (its `check` argument) and show its table. If any row the user's goal needs is not ✅, explain what's missing in one or two sentences and offer `/native-routed-setup-{host}` to fix it. Don't walk through a first run on a machine that isn't ready.
 %% end
 
 ## 2. Answer the question

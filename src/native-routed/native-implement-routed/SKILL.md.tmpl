@@ -6,6 +6,9 @@ argument-hint: "[--worker <model>[/<effort>]] [--reviewer <model>[/<effort>]] [-
 %% codex
 description: "Implement a task description, agreed plan, spec or single ticket in Codex without Paseo: this session orchestrates, a worker subagent implements and merges, a reviewer subagent on a stronger model reviews. No tickets needed; for a dependency graph of tickets use native-implement-spec-routed-{host}."
 argument-hint: "[--worker <model>[/<effort>]] [--reviewer <model>[/<effort>]] [--budget <budget>] <task, plan or spec path, or ticket>"
+%% agy
+description: "Implement a task description, agreed plan, spec or single ticket in Antigravity without Paseo: this session orchestrates, a worker subagent implements and merges, a read-only reviewer subagent on a stronger tier reviews. No tickets needed; for a dependency graph of tickets use native-implement-spec-routed-{host}."
+argument-hint: "[--worker <tier>] [--reviewer <tier>] <task, plan or spec path, or ticket>"
 %% end
 disable-model-invocation: true
 license: MIT
@@ -13,6 +16,8 @@ license: MIT
 compatibility: "Claude Code only. Requires everything native-routed-{host} requires."
 %% codex
 compatibility: "Codex only. Requires everything native-routed-{host} requires."
+%% agy
+compatibility: "Antigravity only. Requires everything native-routed-{host} requires."
 %% end
 metadata:
   author: x-hansong
@@ -22,11 +27,19 @@ metadata:
 # Native routed implementation (Claude Code)
 %% codex
 # Native routed implementation (Codex)
+%% agy
+# Native routed implementation (Antigravity)
 %% end
 
 **Task:** $ARGUMENTS
 
+%% cc
 Load the `native-routed-{host}` skill and apply its model resolution, dispatch, recovery, acceptance and report rules, test discipline and review method to this run. Pass `--worker`, `--reviewer` and `--budget` through to model resolution. Reply in the user's language.
+%% codex
+Load the `native-routed-{host}` skill and apply its model resolution, dispatch, recovery, acceptance and report rules, test discipline and review method to this run. Pass `--worker`, `--reviewer` and `--budget` through to model resolution. Reply in the user's language.
+%% agy
+Load the `native-routed-{host}` skill and apply its model resolution, dispatch, recovery, acceptance and report rules, test discipline and review method to this run. Pass `--worker` and `--reviewer` through to model resolution. Reply in the user's language.
+%% end
 
 ## Input and scope
 

@@ -16,12 +16,20 @@
 | A spec split into tickets with blocking edges | `$native-implement-spec-routed-{host} <spec>` | Works the ready frontier in parallel worktrees, merges onto one integration branch, reviews once at the end |
 | Several routed sessions running and you lose track of them | `$native-watch-{host} start` | A heartbeat automation (Codex app) or on-demand `now` patrols the registered runs, reports only changes, rebuilds the background of each pending decision, and relays your answers. `$native-watch-{host} stop` ends it |
 | Want other models, or something stopped working | `$native-routed-setup-{host}` | Detects, suggests models, writes after you confirm, re-checks. `$native-routed-setup-{host} check` only reports |
+%% agy
+| A task, question or rough idea; no plan yet | `/native-routed-{host} <task>` | This session designs the plan from the worker's exploration, then dispatches implementation and review |
+| An agreed plan, a spec file, or one ticket | `/native-implement-routed-{host} <plan or ticket>` | Tests first, review, commits, with the worker implementing and the read-only reviewer reviewing |
+| A spec split into tickets with blocking edges | `/native-implement-spec-routed-{host} <spec>` | Works the ready frontier in parallel shared workspaces, merges onto one integration branch, reviews once at the end |
+| Several routed sessions running and you lose track of them | `/native-watch-{host} start` | A `schedule` cron patrols registered runs read-only, reports changes, rebuilds each pending decision's background and links to the session to reply. `/native-watch-{host} stop` ends it |
+| Want other model tiers, or something stopped working | `/native-routed-setup-{host}` | Detects, suggests tiers, writes after you confirm, re-checks. `/native-routed-setup-{host} check` only reports |
 %% end
 
 %% cc
 A typical path for a feature: grill or discuss the idea → `to-spec` → `to-tickets` → `/native-implement-spec-routed-{host}`. For a single change: agree on the plan in conversation → `/native-implement-routed-{host}`.
 %% codex
 A typical path for a feature: grill or discuss the idea → `to-spec` → `to-tickets` → `$native-implement-spec-routed-{host}`. For a single change: agree on the plan in conversation → `$native-implement-routed-{host}`.
+%% agy
+A typical path for a feature: grill or discuss the idea → `to-spec` → `to-tickets` → `/native-implement-spec-routed-{host}`. For a single change: agree on the plan in conversation → `/native-implement-routed-{host}`.
 %% end
 
 ## Roles
@@ -35,6 +43,8 @@ A typical path for a feature: grill or discuss the idea → `to-spec` → `to-ti
 All of them are subagents started with Claude Code's Agent tool.
 %% codex
 All of them are subagents started with Codex's `spawn_agent`, without this conversation's history.
+%% agy
+All of them are subagents started with Antigravity's `invoke_subagent` (with `define_subagent` enforcing read-only tools for reviewers and committee members).
 %% end
 
 ## Models
@@ -49,15 +59,23 @@ All of them are subagents started with Codex's `spawn_agent`, without this conve
 | worker | this session's model | `codex.worker` in the config, or `--worker <model>[/<effort>]` |
 | reviewer | none: set by setup | `codex.reviewer`, or `--reviewer <model>[/<effort>]` |
 | committee | none: set by setup | `codex.committee` |
+%% agy
+| worker | `inherit` (this session's model) | `agy.worker` in the config, or `--worker <tier>` |
+| reviewer | `pro` | `agy.reviewer`, or `--reviewer <tier>` |
+| committee | `pro` and `pro` | `agy.committee` |
 %% end
 
 %% cc
 The config is `~/.native-routed/config.yaml`, written by `/native-routed-setup-{host}`. Values are whatever the Agent tool accepts for `model`. An explicit `model` overrides `CLAUDE_CODE_SUBAGENT_MODEL`, which is how the reviewer ends up on a stronger model than the worker.
-%% codex
-The config is `~/.native-routed/config.yaml`, written by `$native-routed-setup-{host}`. Model names differ between machines and accounts, so the skills ship none: setup reads the models `spawn_agent` offers and suggests a strong one for the reviewer and two for the committee. Without that config the routed skills stop and point to setup.
-%% end
 
 `budget` (`small`, `medium`, `large`, `unlimited`) sets the reasoning effort of every role without its own, and `--budget <budget>` changes it for one run. `inherit` as a role's model means no model parameter. If a configured model fails to start mid-run, the run falls back in a fixed order and lists the fallback in its report.
+%% codex
+The config is `~/.native-routed/config.yaml`, written by `$native-routed-setup-{host}`. Model names differ between machines and accounts, so the skills ship none: setup reads the models `spawn_agent` offers and suggests a strong one for the reviewer and two for the committee. Without that config the routed skills stop and point to setup.
+
+`budget` (`small`, `medium`, `large`, `unlimited`) sets the reasoning effort of every role without its own, and `--budget <budget>` changes it for one run. `inherit` as a role's model means no model parameter. If a configured model fails to start mid-run, the run falls back in a fixed order and lists the fallback in its report.
+%% agy
+The config is `~/.native-routed/config.yaml`, written by `/native-routed-setup-{host}`. Values are the tiers `invoke_subagent` accepts (`inherit`, `flash_lite`, `flash`, `pro`); Antigravity resolves each tier dynamically and has no separate `effort` parameter. `inherit` omits `Model`, so the subagent uses this session's model. If a configured tier fails mid-run, the run falls back in a fixed order and lists the fallback in its report.
+%% end
 
 ## Common questions
 
@@ -65,11 +83,19 @@ The config is `~/.native-routed/config.yaml`, written by `$native-routed-setup-{
 **How is this different from paseo-routed?** No Paseo daemon, profiles or rosters: roles are Claude Code subagents, and models come from one small config. In exchange, subagents end with this session and can't use another harness for review.
 %% codex
 **How is this different from paseo-routed?** No Paseo daemon, profiles or rosters: roles are Codex subagents, and models come from one small config. In exchange, subagents end with this session and can't use another harness for review.
+%% agy
+**How is this different from paseo-routed?** No Paseo daemon, profiles or rosters: roles are Antigravity subagents, and tiers come from one small config (or defaults). In exchange, subagents end with this session and `invoke_subagent` only exposes model tiers (`inherit`, `flash_lite`, `flash`, `pro`), not cross-vendor models.
 %% end
 
 **Where do notes go?** `~/.native-routed/notes/<topic>/`, outside the repo, so every subagent can read them and they never get committed. `session.json` there lets `native-watch-{host}` find the run.
 
+%% cc
 **Can the reviewer write files?** The tool allows it. Review briefs state read-only, and the orchestrator checks `git status` after every review.
+%% codex
+**Can the reviewer write files?** The tool allows it. Review briefs state read-only, and the orchestrator checks `git status` after every review.
+%% agy
+**Can the reviewer write files?** No — reviewers and committee members run as custom read-only subagents (`EnableWriteTools: false`), and the orchestrator still checks `git status` after every review.
+%% end
 
 **A run stopped halfway.** Say "continue". Subagents don't survive a restart, so the orchestrator reads the notes and checks each worktree's `git log` and `git status`, then re-dispatches what's unfinished.
 
@@ -81,4 +107,6 @@ The config is `~/.native-routed/config.yaml`, written by `$native-routed-setup-{
 **The watch doesn't patrol on its own.** Scheduled patrols need the `automation_update` tool, which the Codex app has and the CLI doesn't. In the CLI, run `$native-watch-{host} now` when you want a report.
 
 **A relayed decision didn't run.** Relays use `codex queue` without `--resume`, so the message waits until you open that session. Ask the watch to resume it if you want it to run unattended.
+%% agy
+**Can the watch send my answers to other sessions?** Not directly — Antigravity has no cross-session peer relay tool for independent top-level conversations. `native-watch-{host}` is a read-only patrol: it gives you a `conversation://` link and a ready-to-paste answer block so you can reply in the target session.
 %% end
