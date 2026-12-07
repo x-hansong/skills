@@ -226,6 +226,20 @@ npx skills add mattpocock/skills -g -a claude-code -a codex \
 
 装好后，在每个要用的仓库里先运行一次 `/setup-matt-pocock-skills`，选 tracker（GitHub、GitLab 或本地 `.scratch/` 文件）。除 `grilling` 和 `domain-modeling` 外，这几个技能都只能手动调用。
 
+## 写作与表达
+
+把技术 PPT、架构评审与述职汇报文案打磨成朴实的资深工程师口吻——去除字数焦虑型单字缩略词、生造电报体、咨询包装腔、未解释的内部黑话、大屏难读的压缩 JSON 与大纲元语言，保留量化指标与占位符，并通过「画面 ↔ 演讲者备注」分层解决卡片字数限制。
+
+| 技能 | 谁来调用 | 用途 |
+| --- | --- | --- |
+| [`tech-slide-polish`](skills/writing/tech-slide-polish/SKILL.md) | 你或模型 | 输出逐处修改前后对照表、备注下沉内容与取舍方案，或加 `--diagnose` 对 PPT/SVG/大纲文案做只读体检 |
+
+```bash
+npx skills add x-hansong/skills -g -a claude-code -a codex --skill tech-slide-polish
+```
+
+配套脱敏回归评测集（Promptfoo + 确定性门禁断言，保留完整修改前后对照样本）见 [`evals/tech-slide-polish/`](evals/tech-slide-polish/README.zh-CN.md)。
+
 ## 许可
 
 [MIT](LICENSE)

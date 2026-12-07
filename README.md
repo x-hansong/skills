@@ -226,6 +226,20 @@ npx skills add mattpocock/skills -g -a claude-code -a codex \
 
 Then run `/setup-matt-pocock-skills` once in each repo where you use them and pick a tracker (GitHub, GitLab or local `.scratch/` files). Apart from `grilling` and `domain-modeling`, these skills are manual-only.
 
+## Writing
+
+Audit and rewrite technical slide copy, architecture review decks, and engineering reports into plainspoken senior-engineer language — stripping telegraphic contractions, corporate or academic packaging, unexplained internal jargon, cramped on-slide JSON, and outline scaffolding while keeping metrics and box-width budgets intact.
+
+| Skill | Invoke | Use it for |
+| --- | --- | --- |
+| [`tech-slide-polish`](skills/writing/tech-slide-polish/SKILL.md) | you or the agent | Before/after slide copy polish, speaker-notes offloading, or `--diagnose` read-only audits on PPT/SVG/Markdown slide outlines |
+
+```bash
+npx skills add x-hansong/skills -g -a claude-code -a codex --skill tech-slide-polish
+```
+
+Regression suite (Promptfoo + deterministic guards over desensitized before/after pairs): see [`evals/tech-slide-polish/`](evals/tech-slide-polish/README.md).
+
 ## License
 
 [MIT](LICENSE)

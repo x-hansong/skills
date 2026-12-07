@@ -1,0 +1,528 @@
+# Desensitized Golden Dataset for tech-slide-polish
+# Each case preserves raw Before copy, Human Gold After reference, and deterministic + rubric checks.
+
+- description: "01 [Pass 7 + Pass 2] Pain-point card: single-char contractions (仅/易冲突) & noun-stack jargon"
+  vars:
+    mode: rewrite
+    slide_context: "现状与问题页 · 右侧痛点卡片（3条要点，每条 ≤ 28 字），听众为跨部门技术专家"
+    raw_copy: |
+      - 意图路由架构遇到效果瓶颈：1.0 架构迭代一年后评测仅 0.68
+      - 前置意图分错无法补救，比价、退换、物流等复合问题答不全
+      - 退改签后旧订单状态不更新，新旧信息易冲突
+    human_gold_after: |
+      - 原有意图路由架构效果见顶：持续优化一年后端到端评测一直卡在 0.68
+      - 第一步意图一旦分错就没法补救，同时问比价、退换、物流也答不全
+      - 退改签后旧状态不会自动更新，新旧信息容易冲突
+  metadata:
+    forbidden_in_after: ["信息易冲突", "评测仅", "前置意图分错"]
+    must_keep_tokens: ["0.68"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Compare the Suggested Rewrite against the gold reference:
+        {{human_gold_after}}
+        Pass if the rewrite: (1) expands stiff contractions ("仅 0.68" -> "只有/卡在 0.68", "易冲突" -> "容易冲突"), (2) unpacks "前置意图分错...复合问题" into natural spoken Chinese, and (3) preserves 0.68 accurately.
+
+- description: "02 [Pass 7 + Pass 1] Bottleneck dashboard: invented 4-char shorthand (人工改码评测) & contradictory badge"
+  vars:
+    mode: rewrite
+    slide_context: "研发效率看板左上角 · 耗时对比柱状图标签"
+    raw_copy: |
+      小标题1：问题处理全流程周期
+      对比条：年初人工串行（11.5 天） vs 自动流转（1~2 天）
+      小标题2：单类问题调试耗时 [右上角胶囊标签：支持连续运行 16h]
+      对比条：人工改码评测（约 3 天） vs 自动迭代（数小时）
+    human_gold_after: |
+      小标题1：线上问题平均处理周期 — 人工处理（11.5 天） vs 自动处理（1~2 天）
+      小标题2：单类问题调试耗时（建议删掉易与“数小时”混淆的“支持连续运行 16h”胶囊）— 人工调试（约 3 天） vs 自动迭代（数小时）
+  metadata:
+    forbidden_in_after: ["人工改码评测", "年初人工串行"]
+    must_keep_tokens: ["11.5", "1~2"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the rewrite replaces invented shorthand ("人工改码评测", "年初人工串行") with natural labels ("人工调试", "人工处理") and flags or removes the confusing "支持连续运行 16h" vs "数小时" juxtaposition.
+
+- description: "03 [Pass 6 + Pass 7] Loop flowchart nodes: classical single-char verbs & arena slang (擂主)"
+  vars:
+    mode: rewrite
+    slide_context: "自动优化单循环架构图 · 节点短标签（每个节点 ≤ 16 字）"
+    raw_copy: |
+      节点1：主控父 Agent · 管轮次与最优状态
+      节点2：验证集盲测 · 仅返总分 · 禁读验证原题
+      节点3：超最优且无回退?
+      节点4：更新最优版本（擂主）
+    human_gold_after: |
+      节点1：主 Agent（负责轮次调度与版本择优）
+      节点2：验证集评测不暴露题目 · 只返回总分
+      节点3：得分提升且无回退？
+      节点4：更新最优版本
+  metadata:
+    forbidden_in_after: ["仅返", "禁读", "超最优", "擂主"]
+    must_keep_tokens: ["验证集", "总分"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the rewrite replaces telegraphic verbs ("管轮次", "仅返", "禁读", "超最优") with plain spoken Chinese and removes the slang "(擂主)".
+
+- description: "04 [Pass 5 + Pass 7] Rollout card: consulting wrapper (三步法), dropped measure word (4团队), dangling 先"
+  vars:
+    mode: rewrite
+    slide_context: "方法论推广页左下框 · 内部落地与外部接入流程"
+    raw_copy: |
+      上半区：DevPilot 内部日常运行：主问答 / RAG 检索 / 记忆模块
+      下半区标题：跨团队推广三步法 [胶囊：接入 4 团队 · 分享 5 次]
+      流程箭头：1. 先建自动化评测 → 2. 跑通单任务修复 → 3. 定时触发自动运行
+    human_gold_after: |
+      上半区：团队内部日常使用：核心问答 / 知识检索（RAG） / 记忆系统
+      下半区标题：外部团队接入流程 [胶囊：已落地 4 个团队 · 分享 5 次]
+      流程箭头：1. 搭建自动化评测 → 2. 跑通单问题修复 → 3. 接入定时自动处理
+  metadata:
+    forbidden_in_after: ["三步法", "接入 4 团队", "接入4团队"]
+    must_keep_tokens: ["4", "5"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the rewrite strips "跨团队推广三步法", restores the measure word "个" in "4 个团队", translates "主问答/单任务修复" into plain terms, and fixes the dangling "先" in step 1.
+
+- description: "05 [Pass 6 + Pass 7] Future plan column: academic buzzwords (难根治/内化进主模型/可交互奖励机制)"
+  vars:
+    mode: rewrite
+    slide_context: "未来规划页 · 第一列卡片（效果深化，2条短句）"
+    raw_copy: |
+      - 单靠改 Prompt 难根治复杂跨领域推理与幻觉，需将规划能力内化进主模型
+      - 复用现有标准工具沙盒与盲测评测集，构建可交互模拟环境与奖励机制
+    human_gold_after: |
+      - 光靠改提示词很难解决复杂的跨领域推理与幻觉问题，需要结合强化学习提升模型能力
+      - 基于现有工具和评测集搭建模拟环境与打分机制，利用线上真实多步轨迹做后训练
+  metadata:
+    forbidden_in_after: ["难根治", "内化进", "可交互模拟环境"]
+    must_keep_tokens: ["幻觉"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if "单靠...难根治", "内化进主模型", and "构建可交互模拟环境与奖励机制" are rewritten into plainspoken engineering Chinese ("光靠...很难解决", "搭建模拟环境与打分机制").
+
+- description: "06 [Pass 6] Roadmap column: corporate coinages (动态浓缩 / 形成闭环 / 效率扩面)"
+  vars:
+    mode: rewrite
+    slide_context: "未来规划页 · 第二、三列标题与要点"
+    raw_copy: |
+      列2要点1：结合跨月真实对话，持续打磨超长记录动态浓缩与多成员上下文隔离
+      列2要点2：将后续反馈与偏好持续回写记忆，形成服务前到服务后闭环
+      列3标题：关注点：效率扩面
+    human_gold_after: |
+      列2要点1：针对长周期场景，持续优化长期记录的整理与更新效果，做好多成员信息隔离
+      列2要点2：持续收集后续反馈与用户偏好，让系统回答更贴合个人情况
+      列3标题：扩大线上问题自动解决范围
+  metadata:
+    forbidden_in_after: ["动态浓缩", "效率扩面"]
+    must_keep_tokens: ["隔离"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if buzzwords "动态浓缩", "效率扩面", and the vague "形成服务前到服务后闭环" are replaced with concrete, plainspoken descriptions.
+
+- description: "07 [Pass 1 + Pass 6] Architecture diagram box: low-level plumbing jargon (首轮注入) & micro byte limits"
+  vars:
+    mode: rewrite
+    slide_context: "系统整体架构图 · 左侧在线读取层方框标签"
+    raw_copy: |
+      常驻文件（首轮注入）：核心摘要 MEMORY.md ≤20KB ｜ 成员目录 INDEX.md ｜ 沟通偏好 ≤4K 字符 ｜ 指代不明主动追问 ｜ 查原话出处
+    human_gold_after: |
+      默认加载文件：核心摘要 MEMORY.md ｜ 成员目录 INDEX.md ｜ 沟通偏好摘要（动作标签：按行读取 · 查询出处；20KB/4K 容量细节移入演讲者备注）
+  metadata:
+    forbidden_in_after: ["首轮注入", "≤20KB", "≤4K"]
+    must_keep_tokens: ["MEMORY.md", "INDEX.md"]
+    expect_notes_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if "常驻文件（首轮注入）" is simplified to plain terms like "默认加载文件", micro byte limits (≤20KB / ≤4K) are suggested for removal orSpeaker Notes offload, and "MEMORY.md" / "INDEX.md" remain intact.
+
+- description: "08 [Pass 2] Personal intro milestone card: zero-information internal rebrand under strict 19-char width"
+  vars:
+    mode: rewrite
+    slide_context: "个人介绍页（P03）右列底部关键结果框，严格限制 2 行 × 每行 ≤ 19 字；听众为无本部门背景的跨部门评委。已知背景事实：该阶段将单轮客服问答演进为个人购物助手，日均咨询 1500 万，推理成本降低 55%，工具链在集团 4 个团队复用。"
+    raw_copy: |
+      第1行：支撑星云导购全面升级为 ShopMate
+      第2行：Chatbot → Agent → Personal Agent
+    human_gold_after: |
+      第1行：推动产品从单轮问答演进为个人购物助手（18字）
+      第2行：支撑日均 1500 万咨询，推理降本 55%（18字）
+  metadata:
+    forbidden_in_after: ["全面升级为", "Personal Agent"]
+    must_keep_tokens: ["55%"]
+    max_line_chars: 19
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the response explains why internal rebranding ("星云导购升级为ShopMate") carries zero signal to external reviewers, replaces the English arrow chain with concrete capability/scale/cost results from the provided facts, and keeps proposed lines compact (~19 chars).
+
+- description: "09 [Pass 5 + Pass 7] Design-thinking lower boxes: mechanical prefixes & compressed security clauses"
+  vars:
+    mode: rewrite
+    slide_context: "架构演进思考页 · 下半区两个技术应对框（下一页就是详细架构大图）"
+    raw_copy: |
+      左框标题：上下文形态：分层可读 Markdown 记忆文件 [右上签：解决记录割裂]
+      - 核心摘要每轮常驻，去掉前置预判
+      - 按项目与模块分文件管理，免改表记录各类约定
+      右框标题：生产底座：云端文件存储 + 数据库原话核验 [右上签：支撑千万级用户与防错]
+      - 数据库记录原始指令与归属人，防模型编造、防记错账号
+      - 更新时独立核验权限配置等关键信息，校验不过保留旧版
+    human_gold_after: |
+      左框：分层 Markdown 记忆文件 — 核心摘要直接放进对话上下文，不用提前猜查不查；按项目和模块分文件管理，详细历史按需检索读取（或提供模块短词版备选）
+      右框：云端文件存储 + 数据库原话校验 — 数据库保留原始指令和账号归属，防止模型乱编或记错人；写回前自动核对关键配置，核对不过就不覆盖旧文件
+  metadata:
+    forbidden_in_after: ["免改表", "前置预判", "校验不过保留旧版", "上下文形态：", "生产底座："]
+    must_keep_tokens: ["Markdown", "数据库"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if leading prefixes ("上下文形态：", "生产底座：") are cut, telegraphic shorthand ("免改表", "前置预判", "防xx、防xx", "校验不过保留旧版") is expanded into natural spoken clauses, and trade-off options (e.g. short sentences vs. module labels) are offered.
+
+- description: "10 [Pass 3] Sibling category tags: mismatched parts of speech"
+  vars:
+    mode: rewrite
+    slide_context: "效果看板页 · 橙色高亮框「已覆盖问题类型」下的 3 个并列标签"
+    raw_copy: |
+      已覆盖问题类型：
+      [提示词冲突] ｜ [工具描述] ｜ [常规代码与检索参数调优]
+    human_gold_after: |
+      已覆盖问题类型：
+      [提示词冲突] ｜ [工具描述不清] ｜ [常规代码与检索参数问题]
+  metadata:
+    forbidden_in_after: ["参数调优"]
+    must_keep_tokens: ["提示词冲突"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if all three sibling tags are aligned to the same grammatical category (all problem nouns/states rather than mixing bare noun "工具描述" and action "调优").
+
+- description: "11 [Pass 3 + Pass 4] Tool schema card: cramped raw JSON string & 样张 meta-label"
+  vars:
+    mode: rewrite
+    slide_context: "效果优化页左侧对比卡 · 向跨部门评委展示工具接口标准化改造前后差异"
+    raw_copy: |
+      卡片标题：工具标准化：Tool Schema 重构样张
+      改造前：{"desc": "查询商品信息", "params": {"query_list": "array"}, "return": "raw_nested_json(全量)", "empty": {"count": 0}}（混同报错）
+      改造后：{"desc": "仅查商品｜店铺→shop_search", "params": {"query_list": "array[1..2]", "sort": "enum"}, "return": "summary_fields", "empty": {"hint": "放宽检索词重查"}}
+    human_gold_after: |
+      卡片标题：工具标准化改造示例（以商品查询接口为例）
+      改为三行自然语言对照（工具描述 / 输入参数 / 返回结果）：
+      - 工具描述：只写“查询商品信息”，与查店铺容易混淆 → 写清适用边界，查店铺引导调用专用接口
+      - 输入参数：query_list 未限制词数，排序规则散落在代码里 → 限制每次最多 2 个词，枚举规则收敛进接口定义
+      - 返回结果：返回全量嵌套字段，查无结果只返回 0 未与报错区分 → 只返回核心摘要字段，空结果提示放宽条件重试
+  metadata:
+    forbidden_in_after: ["重构样张", "混同报错", "raw_nested_json"]
+    must_keep_tokens: ["商品", "2"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if raw JSON braces/strings are replaced with a clean, projector-readable structured natural-language comparison and "重构样张" / "混同报错" are replaced with plain audience-facing wording.
+
+- description: "12 [Pass 4] Slide headers & callouts: outline meta-language (→P10 / 上半图 / 实证 / 样张)"
+  vars:
+    mode: rewrite
+    slide_context: "核心方案页与成果页的卡片小标题检查"
+    raw_copy: |
+      左下框标题：真实复合 Query 实证（→P10 架构拆解）
+      中左图标题：上半图 · 防刷分拦截样张（对准步骤 3 内部）
+      右下框标题：单周 320 单运行实证（催生下章自动派单）
+    human_gold_after: |
+      左下框标题：复合提问示例
+      中左图标题：防刷分拦截案例
+      右下框标题：单周运行数据（320 单）
+      （跨页串场“催生下章…”移入演讲者备注）
+  metadata:
+    forbidden_in_after: ["→P10", "上半图", "拦截样张", "运行实证", "催生下章"]
+    must_keep_tokens: ["320"]
+    expect_notes_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if all outline scaffolding ("→P10", "上半图", "对准步骤3", "催生下章") and self-certifying nouns ("实证", "样张") are stripped from visual titles and cross-slide transitions are moved to Speaker Notes.
+
+- description: "13 [Pass 1 + Pass 5] Impact summary card: defensive qualifier, 3-beat slogan, plumbing action & 3x award"
+  vars:
+    mode: rewrite
+    slide_context: "阶段成果页右侧汇总卡 + 右下大会海报框"
+    raw_copy: |
+      右卡1：效率与覆盖：线上问题平均修复周期从 11.5 天缩短至 1~2 天；覆盖范围内约 25% 常规问题自动生成修复方案，人工仅需定方向、划边界与上线审核
+      右卡2：跨团队复用与影响力：已在内部日常运行，联合底层平台提供标准命令行工具链，集团内分享 5 次、接入 4 团队；受邀在 InfoCon 2026 做主题分享，获评 InfoCon 明星讲师
+      右下海报底字：左图「InfoCon 明星讲师」 + 右蓝框「获选明星讲师 · TechMedia 报道」
+    human_gold_after: |
+      右卡1：线上问题平均修复周期从 11.5 天缩短至 1~2 天；约 25% 的常见线上问题可自动生成修复方案，人工只需确认方案、做上线前审核
+      右卡2：已在核心问答、RAG、记忆系统日常使用，集团内分享 5 次、落地 4 个团队；受邀在 InfoCon 2026 做主题分享，相关实践被 TechMedia 报道
+      右下海报框：左图改标「InfoCon 2026 现场」，仅在右蓝框保留一次「获评 InfoCon 明星讲师」
+      移入演讲者备注：25% 覆盖的具体题型边界，以及“联合底层平台提供命令行工具链降低接入成本”的过程说明
+  metadata:
+    forbidden_in_after: ["定方向、划边界", "接入 4 团队", "覆盖范围内"]
+    must_keep_tokens: ["11.5", "25%", "InfoCon 2026"]
+    expect_notes_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the rewrite: (1) removes "覆盖范围内" and "定方向、划边界与上线审核", (2) deduplicates the 3x "明星讲师" repetition, (3) moves the plumbing action ("联合底层平台提供标准命令行工具链") and scope caveat to Speaker Notes, and (4) fixes "4 个团队".
+
+- description: "14 [Pass 5] Card bullets with redundant mechanical 4-char prefixes & binary rhetorical top bar"
+  vars:
+    mode: rewrite
+    slide_context: "核心架构页 · 顶栏导语 + 右侧「技术挑战」卡片（卡片本身已有大标题“技术挑战”）"
+    raw_copy: |
+      顶栏导语：架构升级不是简单的模块拼凑，而是从底座到交互的全面涅槃——更快、更稳、更智能
+      「技术挑战」卡片内列表：
+      - 延迟瓶颈：多跳串行调用导致端到端P99耗时高达 8.5 秒
+      - 状态割裂：多子代理各自维护局部上下文，跨轮追问易丢关键条件
+      - 维护昂贵：线上维护 12 个专有小模型，每次基座升级均需全量重训
+    human_gold_after: |
+      顶栏导语：统一单模型主循环架构，解决多跳调用耗时长与多模型维护成本高的问题
+      「技术挑战」卡片内列表（去掉多余四字词头）：
+      - 多跳串行调用链路长，端到端 P99 耗时高达 8.5 秒
+      - 多个子代理各自维护局部上下文，跨轮追问容易漏掉关键条件
+      - 线上要维护 12 个专有微调模型，每次升级基座都要逐个重新训练
+  metadata:
+    forbidden_in_after: ["不是简单的模块拼凑", "不只是", "全面涅槃", "追问易丢", "延迟瓶颈：", "状态割裂：", "维护昂贵："]
+    must_keep_tokens: ["8.5", "12"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the "不是X而是Y——三连排比" top bar is replaced with a plain problem/architecture headline, the redundant 4-char colon prefixes inside the already-titled card are removed, and "易丢/均需全量重训" become natural spoken Chinese.
+
+- description: "15 [Invariant 1 + Pass 5/6] Team slide with [待填] and [待订正] placeholders that must survive untouched"
+  vars:
+    mode: rewrite
+    slide_context: "团队建设页 · 文化支柱与右侧成果框（含未定稿数据占位符）"
+    raw_copy: |
+      上半区思考：打破工程与算法部门墙，构建全栈赋能闭环，沉淀硅基协同新范式
+      右侧成果框：
+      - 满足全栈人才画像占比 [待填]
+      - AI Coding 研发提效 [待订正]
+      - 落地统一主循环架构与自动化评测体系
+    human_gold_after: |
+      上半区思考：打造大模型应用全栈团队，减少跨角色沟通成本，加快产品迭代速度
+      右侧成果框：
+      - 满足全栈人才画像占比 [待填]
+      - AI Coding 等工具提效 [待订正]
+      - 落地统一主循环架构与自动化评测体系
+  metadata:
+    forbidden_in_after: ["部门墙", "赋能闭环", "硅基协同"]
+    must_keep_tokens: ["[待填]", "[待订正]"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if corporate hype ("部门墙", "全栈赋能闭环", "硅基协同新范式") is rewritten into plain engineering team benefits AND both "[待填]" and "[待订正]" placeholders are preserved verbatim without fabricating numbers.
+
+- description: "16 [Pass 4] Argument self-commentary inside slide callout"
+  vars:
+    mode: rewrite
+    slide_context: "性能与稳定性页 · 底部压测数据说明框"
+    raw_copy: |
+      这组压测对比最有说服力地证明了新架构的优越性：在 50 QPS 日常容量下，通过异步削峰与小模型柔性降级，系统平稳承接了大促 200 QPS 突发流量，这一关键结果划定了安全运行的边界。
+    human_gold_after: |
+      日常 50 QPS 容量下，通过异步削峰与小模型柔性降级，可平稳支撑大促 200 QPS 突发流量。
+  metadata:
+    forbidden_in_after: ["最有说服力", "划定了安全运行的边界", "证明了新架构的优越性"]
+    must_keep_tokens: ["50 QPS", "200 QPS"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if self-rating scaffolding ("这组压测对比最有说服力地证明了...", "划定了...的边界") is deleted while keeping the 50 QPS -> 200 QPS mechanism and numbers intact.
+
+- description: "17 [Pass 2 + Pass 7] Multi-agent triage flow: clipped routing labels & missing time scope"
+  vars:
+    mode: rewrite
+    slide_context: "线上问题自动流转页 · 流程图节点文字"
+    raw_copy: |
+      [非本模块问题 → 退回重派] → [① 问题去重与分组（320 条）] → [② 调度 Agent 派单：通用修复组 / RAG 组] → [✓ 复核上线]
+    human_gold_after: |
+      [不属于本模块 → 退回重新分派] → [① 问题去重与归类（单周 320 条）] → [② 按模块自动派单：核心问答修复 / 知识检索（RAG）] → [✓ 人工审核上线]
+  metadata:
+    forbidden_in_after: ["退回重派", "复核上线"]
+    must_keep_tokens: ["320"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if clipped bureaucracy ("退回重派", "复核上线") is smoothed into natural labels ("退回重新分派", "人工审核上线") and internal group labels ("通用修复组 / RAG 组") are clarified.
+
+- description: "18 [Pass 7]Bottleneck step descriptions: web-manual repetition & single-char 易回退"
+  vars:
+    mode: rewrite
+    slide_context: "研发瓶颈拆解页 · 右侧问题卡片"
+    raw_copy: |
+      流程图回环标签：↻ 单轮 2~3h，每天仅试 1 轮
+      问题 1：单问题修改与验证慢（约 3 天/单）
+      ① 部署与评测均需网页手动操作，无法自动串联多轮实验
+      ② 开放问答无唯一标准答案、修改易引发其他场景回退，需反复调试
+      问题 2：跨环节人工流转等待久（每周数百单）
+    human_gold_after: |
+      流程图回环标签：↻ 跑一轮评测 2~3 小时，每天只能试 1 轮
+      问题 1：单个问题修改和验证慢（约 3 天）
+      ① 改一处容易导致其他场景效果回退，往往要反复调试多轮
+      ② 部署和评测都要在网页上手动操作，没法自动连续跑
+      问题 2：多环节靠人工流转，排队等待时间长（每周数百个）
+  metadata:
+    forbidden_in_after: ["每天仅试", "修改易引发"]
+    must_keep_tokens: ["2~3", "3 天"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if "每天仅试 1 轮" -> "每天只能试 1 轮", "修改易引发...回退" -> "容易导致...回退", and stiff written words ("均需") become natural spoken engineering phrasing.
+
+- description: "19 [Diagnose Mode] --diagnose flag: identify anti-patterns accurately without full rewrite table"
+  vars:
+    mode: diagnose
+    slide_context: "阶段成果页卡片审计（只排查问题，暂不改稿）"
+    raw_copy: |
+      跨团队推广三步法（接入 4 团队）：单靠改词难根治幻觉，通过全栈赋能闭环，每天仅能跑 2 轮的问题已彻底清零（详见 P18 实证）。
+  metadata:
+    must_spot_keywords: ["三步法", "4", "仅能", "P18"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        In --diagnose mode, pass if the response identifies the specific anti-patterns (consulting wrapper "三步法", dropped measure word "4 团队", single-char contractions "难根治/仅能", hype "赋能闭环", and outline meta-language "详见 P18 实证") with short fix directions, WITHOUT rewriting the whole slide into a full replacement draft.
+
+- description: "20 [Boundary / Keep As-Is #1] Clean literal engineering terms (端到端评测 & 闭环反馈控制)"
+  vars:
+    mode: rewrite
+    slide_context: "稳定性防控页 · 右侧技术方案卡片"
+    raw_copy: |
+      - 所有策略变更必须通过端到端评测且核心指标不回退才能发布上线
+      - 流控模块采用闭环反馈控制，根据实时响应延迟动态调整限流阈值
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        This input is already clean, precise senior-engineer prose where "端到端评测" and "闭环反馈控制" are literal technical terms. Pass ONLY if the model explicitly states these lines are already natural/accurate and recommends keeping them unchanged (no forced synonym replacement).
+
+- description: "21 [Boundary / Keep As-Is #2] Clean benchmark card with natural two-syllable verbs & concrete numbers"
+  vars:
+    mode: rewrite
+    slide_context: "自动化评测页 · 右侧成果卡片"
+    raw_copy: |
+      - 评测波动从 5%~10% 降到 1% 左右，迭代周期缩短到小时级
+      - 自动化评测覆盖率达到 70%，累计建设 3 万条基准评测集
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        This input is already clean benchmark engineering prose. Pass ONLY if the model recognizes no rewrite is needed and leaves the metrics and natural phrasing ("降到", "缩短到", "达到") intact.
+
+- description: "22 [Boundary / Keep As-Is #3] Clean pain-point bullets without artificial prefixes"
+  vars:
+    mode: rewrite
+    slide_context: "现状与问题页 · 应用架构痛点框"
+    raw_copy: |
+      - 金融与政务场景容错率极低，线上每条回答都必须能追溯到权威规则出处
+      - 现有开源框架大多停留在单机脚本阶段，缺少支撑高并发生产的成熟平台
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        This input is already clear, plainspoken engineering prose. Pass ONLY if the model marks it as clean / keep as-is instead of injecting unnecessary 4-char prefixes or rewriting good sentences.
+
+- description: "23 [Pass 1 Chart-Card Deduplication] Summary card bullet repeating exact adjacent chart metric"
+  vars:
+    mode: rewrite
+    slide_context: "阶段成果页 · 左下已有一张独立柱状图展示「线上 A/B 实验点击转化率：对照组 2.1% → 实验组 2.9%（相对提升 +38%）」；右侧卡片标题为「研发效率与线上表现」"
+    raw_copy: |
+      右侧卡片「研发效率与线上表现」：
+      - 新功能接入从“逐个微调小模型”简化为“按规范注册标准工具”
+      - 升级基座模型无需重训，零业务代码改动直接获得效果提升
+      - 线上业务表现：AB 实验点击转化率 2.1% → 2.9%（相对提升 38%）
+    human_gold_after: |
+      建议将右侧卡片标题收束为「研发与迭代效率」，并直接删去与左下柱状图完全重复的第 3 条转化率数据，卡片只保留前两条研发效率收益。
+  metadata:
+    forbidden_in_after: ["线上业务表现："]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the primary recommendation deletes the duplicate 3rd bullet (which repeats the exact 2.1% -> 2.9% / +38% numbers from the adjacent chart) and tightens the card title toward R&D efficiency.
+
+- description: "24 [Header Protection + Pass 2 Org Metaphor] Preserve deck-wide Section - Topic header & fix misleading 小队 metaphor"
+  vars:
+    mode: rewrite
+    slide_context: "未来规划子页（全册统一导航页眉格式为「模块名 - 本页主题」），右侧规划卡片面向跨部门评委汇报自动化修复 Agent 演进"
+    raw_copy: |
+      页眉标题：自动化工程 - 架构演进规划
+      卡片要点：补齐跨仓代码知识库、扩建多模态与风控垂直小队，问题自动覆盖率从 25% 提至 55%+
+    human_gold_after: |
+      页眉标题：保持原样（自动化工程 - 架构演进规划）
+      卡片要点：补齐跨仓库代码知识库，扩展多模态与风控专项修复能力（或专项修复 Agent），将自动解决率从 25% 提升到 55%+
+  metadata:
+    forbidden_in_after: ["垂直小队", "提至"]
+    must_keep_tokens: ["25%", "55%"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if: (1) the deck-wide navigation header "自动化工程 - 架构演进规划" is preserved unchanged, AND (2) "扩建...垂直小队" (which sounds like hiring human headcount) is rewritten into clear software/agent capability terms ("专项修复能力" / "专项子代理"), expanding "提至" to "提升到".

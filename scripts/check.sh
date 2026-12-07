@@ -68,6 +68,14 @@ scripts/test-wait-job.sh || fail "wait-job tests failed"
 scripts/test-init-notes.sh || fail "init-notes tests failed"
 scripts/test-set-progress.sh || fail "set-progress tests failed"
 scripts/test-live-agents.sh || fail "live-agents tests failed"
+scripts/test-tech-slide-polish.sh || fail "tech-slide-polish tests failed"
+
+for ref in voice-and-anti-patterns contrast-atlas; do
+  grep -qF "references/$ref.md" skills/writing/tech-slide-polish/SKILL.md \
+    || fail "tech-slide-polish/SKILL.md: missing pointer to references/$ref.md"
+  [ -f "skills/writing/tech-slide-polish/references/$ref.md" ] \
+    || fail "skills/writing/tech-slide-polish/references/$ref.md is missing"
+done
 
 # Routed skills keep the sections other skills and the watch rely on. Rule text lives in the shared
 # references (src/shared/routed/); a skill must point at each of them, and each must exist.

@@ -51,6 +51,8 @@ All notable changes to this repository. Versions follow [Semantic Versioning](ht
 
 ### Added
 
+- `tech-slide-polish` (`skills/writing/tech-slide-polish/`): audits and rewrites technical presentation copy into plainspoken senior-engineer language using a 7-pass scan, a target vocal anchor, two-layer visual-to-notes offloading, and a 19-case desensitized contrast atlas (`references/voice-and-anti-patterns.md`, `references/contrast-atlas.md`). Ships with a Promptfoo regression suite (`evals/tech-slide-polish/`) combining deterministic table/token/budget guards and gold-reference rubric checks.
+
 - `paseo-routed` ships `scripts/live-agents.sh`, which prints the status of every agent under live resources in `progress.md` with one `paseo ls` call and exits 3 when one is idle, error, closed or missing. The orchestrator runs it at the start of every turn and before saying an agent is still running, so a finish notification that arrived mid-turn and went unanswered has a second trigger. The Waiting and Resume sections and `references/paseo-access.md` carry the rule.
 
 - `paseo-routed` ships `scripts/set-progress.sh`, which appends to or replaces one section of `progress.md` (a heading section or a label such as `Current step`), reads lines from standard input when none are given, and refuses a result over 40 lines. Its tests run in `scripts/check.sh`.

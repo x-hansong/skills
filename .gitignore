@@ -1,2 +1,6 @@
 .DS_Store
 *.bak
+.promptfoo/
+node_modules/
+evals/**/output/
+.private-terms.txt
