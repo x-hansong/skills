@@ -38,6 +38,9 @@ SHARED=(
   "routed/compaction.md skills/paseo-routed/paseo-routed/references/compaction.md"
   "routed/compaction.md skills/native-routed/native-routed-cc/references/compaction.md"
   "routed/compaction.md skills/native-routed/native-routed-codex/references/compaction.md"
+  "routed/deliverable-clause.md skills/paseo-routed/paseo-routed/references/deliverable-clause.md"
+  "routed/deliverable-clause.md skills/native-routed/native-routed-cc/references/deliverable-clause.md"
+  "routed/deliverable-clause.md skills/native-routed/native-routed-codex/references/deliverable-clause.md"
   "claude/explore-model.md skills/paseo-routed/setup-paseo-routed/references/explore-model.md"
   "claude/explore-model.md skills/native-routed/native-routed-setup-cc/references/explore-model.md"
 )

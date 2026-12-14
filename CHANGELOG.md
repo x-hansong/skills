@@ -6,6 +6,8 @@ All notable changes to this repository. Versions follow [Semantic Versioning](ht
 
 ### Changed
 
+- Routed orchestrators (`paseo-routed`, `native-routed-*`): `references/deliverable-clause.md` (paste-ready 8000-character report clause checked with `LC_ALL=C.UTF-8 wc -m` rather than `wc -c`), the two-round stop rule for mirrored review findings, and the third-stop committee gate audit (logged under `Open gates` in `progress.md`) now live in `src/shared/routed/` and are rendered into both Paseo and native skills.
+
 - Routed orchestrators: an exploration report is now capped at 8000 characters, with the detail in a `<report>.detail.md` beside it, one `##` heading per claim. The orchestrator checks the size with `wc -c` and opens a detail file by heading, instead of reading the whole report. In one recorded `paseo-routed` session three exploration reports of 23k to 25k characters were read whole (72k characters), and after the compaction that followed the orchestrator read them again in two parts. The earlier "under ~400 lines" limit was the orchestrator's own wording, and the lines were long.
 
 - Routed orchestrators: new `references/compaction.md`, read at Resume after a context compaction. It tells the orchestrator to name the next step from the summary and `progress.md` and to read only what that step names, by heading. In the same session the first compaction was followed by 165k characters of re-reads, 90k tokens of context in under a minute, among them skill text and an ADR the compaction had already put back. `scripts/check.sh` checks that each routed `SKILL.md` points at it.

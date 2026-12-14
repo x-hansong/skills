@@ -22,7 +22,7 @@ expect() {
 args=(--roster main --worker 'Builder (p/m)' --reviewer 'Critic (p/m)')
 expect 0 "$script" "${args[@]}" "$tmp/notes dir/topic"
 [ "$(cat "$tmp/output")" = "$tmp/notes dir/topic" ]
-for file in scope.md progress.md log.md tests.md review.md principles.md; do
+for file in scope.md progress.md log.md tests.md review.md principles.md deliverable-clause.md; do
   [ -f "$tmp/notes dir/topic/$file" ] || { printf 'FAIL: %s not created\n' "$file" >&2; exit 1; }
 done
 grep -qF 'Roster: main' "$tmp/notes dir/topic/scope.md"

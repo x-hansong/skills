@@ -56,7 +56,8 @@ expect 0 "$script" "$tmp/n"
 shows "all 2 live agents are running"
 
 # A listed agent that finished is reported and exits 3; an unlisted idle agent is ignored.
-sed -i "s/\"id\":\"$b\",\"shortId\":\"22222222\",\"name\":\"Critic\",\"status\":\"running\"/\"id\":\"$b\",\"shortId\":\"22222222\",\"name\":\"Critic\",\"status\":\"idle\"/" "$tmp/ls.json"
+sed "s/\"id\":\"$b\",\"shortId\":\"22222222\",\"name\":\"Critic\",\"status\":\"running\"/\"id\":\"$b\",\"shortId\":\"22222222\",\"name\":\"Critic\",\"status\":\"idle\"/" "$tmp/ls.json" > "$tmp/ls.json.next"
+mv "$tmp/ls.json.next" "$tmp/ls.json"
 expect 3 "$script" "$tmp/n"
 shows "idle"
 shows "$b Critic"

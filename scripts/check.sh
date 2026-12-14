@@ -99,7 +99,7 @@ for skill_md in skills/paseo-routed/paseo-routed/SKILL.md skills/native-routed/n
   for required in '## Acceptance' '## Report' 'rerun its command yourself' 'progress.md' 'Retry a failed agent by cause' 'references/principles.md' 'references/brief.md' 'references/acceptance.md' 'references/report.md' 'references/reviewer-use.md'; do
     grep -qF -- "$required" "$skill_md" || fail "$skill_md: missing '$required'"
   done
-  for ref in brief acceptance report reviewer-use review tests principles; do
+  for ref in brief acceptance report reviewer-use review tests principles deliverable-clause; do
     [ -f "$(dirname "$skill_md")/references/$ref.md" ] || fail "$(dirname "$skill_md")/references/$ref.md is missing"
   done
 done
