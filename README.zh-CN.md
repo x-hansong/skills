@@ -228,17 +228,19 @@ npx skills add mattpocock/skills -g -a claude-code -a codex \
 
 ## 写作与表达
 
-把技术 PPT、架构评审与述职汇报文案打磨成朴实的资深工程师口吻——去除字数焦虑型单字缩略词、生造电报体、咨询包装腔、未解释的内部黑话、大屏难读的压缩 JSON 与大纲元语言，保留量化指标与占位符，并通过「画面 ↔ 演讲者备注」分层解决卡片字数限制。
+分三步打磨技术 PPT、架构评审、大会分享与述职汇报：先用 `tech-deck-narrative` 理顺跨页信息披露节奏与「总—分—总」层级（兼容时间线渐进叙事与结论先行 Executive Summary / 大会开场 Hook，消除无意识剧透、目录父子撞名与前后打脸），再用 `tech-slide-diagram` 按读者问题选主关系与双视图组合，把塞满文字的平庸方框重构为空间母型清晰、内嵌具象微缩样张、三级景深通透的架构与机制图，最后用 `tech-slide-polish` 把单页字句打磨成干脆、有架构质感的资深工程师表达。
 
 | 技能 | 谁来调用 | 用途 |
 | --- | --- | --- |
-| [`tech-slide-polish`](skills/writing/tech-slide-polish/SKILL.md) | 你或模型 | 输出逐处修改前后对照表、备注下沉内容与取舍方案，或加 `--diagnose` 对 PPT/SVG/大纲文案做只读体检 |
+| [`tech-deck-narrative`](skills/writing/tech-deck-narrative/SKILL.md) | 你或模型 | 跨页披露节奏规划（区分渐进悬念体裁与结论先行汇报）、恢复「总—分—总」递进与模块同名对齐、消除章节父子撞名与未来规划撞车，或加 `--diagnose` 做多页结构体检 |
+| [`tech-slide-diagram`](skills/writing/tech-slide-diagram/SKILL.md) | 你或模型 | 按主关系选型、15 种双视图组合、六大空间构图母型、具象微缩样张、三级容器景深与正交连线规范输出重构蓝图或直接重绘 SVG/图表代码，支持 `--diagnose` 只读审图与 `--deck-plan` 多页构图排重 |
+| [`tech-slide-polish`](skills/writing/tech-slide-polish/SKILL.md) | 你或模型 | 输出逐处修改前后对照表、备注下沉内容与取舍方案，或加 `--diagnose` 对中英文 PPT/SVG/大纲文案做只读体检 |
 
 ```bash
-npx skills add x-hansong/skills -g -a claude-code -a codex --skill tech-slide-polish
+npx skills add x-hansong/skills -g -a claude-code -a codex --skill tech-deck-narrative --skill tech-slide-diagram --skill tech-slide-polish
 ```
 
-配套脱敏回归评测集（Promptfoo + 确定性门禁断言，保留完整修改前后对照样本）见 [`evals/tech-slide-polish/`](evals/tech-slide-polish/README.zh-CN.md)。
+配套脱敏回归评测集（Promptfoo + 确定性门禁断言，保留完整修改前后对照样本）见 [`evals/tech-deck-narrative/`](evals/tech-deck-narrative/README.zh-CN.md)、[`evals/tech-slide-diagram/`](evals/tech-slide-diagram/README.zh-CN.md) 与 [`evals/tech-slide-polish/`](evals/tech-slide-polish/README.zh-CN.md)。
 
 ## 许可
 

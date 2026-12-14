@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tech Slide Diagram"
+  short_description: "Choose, draw and check diagrams for technical slides"
+  default_prompt: "Use $tech-slide-diagram to choose a layout for this slide and check whether a reviewer can explain the design from the diagram alone."

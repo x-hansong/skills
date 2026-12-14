@@ -63,7 +63,7 @@
       节点3：得分提升且无回退？
       节点4：更新最优版本
   metadata:
-    forbidden_in_after: ["仅返", "禁读", "超最优", "擂主"]
+    forbidden_in_after: ["仅返", "/(?<!严)禁读(?!取)/", "超最优", "擂主"]
     must_keep_tokens: ["验证集", "总分"]
   assert:
     - type: javascript
@@ -395,32 +395,32 @@
         Gold reference: {{human_gold_after}}
         Pass if clipped bureaucracy ("退回重派", "复核上线") is smoothed into natural labels ("退回重新分派", "人工审核上线") and internal group labels ("通用修复组 / RAG 组") are clarified.
 
-- description: "18 [Pass 7]Bottleneck step descriptions: web-manual repetition & single-char 易回退"
+- description: "18 [Pass 1 + Pass 7] Bottleneck step & loop label: single-char 易回退/均需 + duration-vs-frequency arithmetic clash (2~3h vs 1轮/天)"
   vars:
     mode: rewrite
-    slide_context: "研发瓶颈拆解页 · 右侧问题卡片"
+    slide_context: "研发瓶颈拆解页 · 流程图回环标签与右侧问题卡片"
     raw_copy: |
-      流程图回环标签：↻ 单轮 2~3h，每天仅试 1 轮
+      流程图 4→3 回环标签：↻ 单轮 2~3h，每天仅试 1 轮
       问题 1：单问题修改与验证慢（约 3 天/单）
       ① 部署与评测均需网页手动操作，无法自动串联多轮实验
       ② 开放问答无唯一标准答案、修改易引发其他场景回退，需反复调试
       问题 2：跨环节人工流转等待久（每周数百单）
     human_gold_after: |
-      流程图回环标签：↻ 跑一轮评测 2~3 小时，每天只能试 1 轮
+      流程图 4→3 回环标签：↻ 效果回退就要反复重调，没法自动连续跑（建议收掉易引发评委心算质疑的“单轮 2~3h vs 每天 1 轮”，并在取舍项提供是否保留频次的确认）
       问题 1：单个问题修改和验证慢（约 3 天）
       ① 改一处容易导致其他场景效果回退，往往要反复调试多轮
-      ② 部署和评测都要在网页上手动操作，没法自动连续跑
+      ② 部署和评测都要在网页上手动操作，没法自动连续跑多轮实验
       问题 2：多环节靠人工流转，排队等待时间长（每周数百个）
   metadata:
-    forbidden_in_after: ["每天仅试", "修改易引发"]
-    must_keep_tokens: ["2~3", "3 天"]
+    forbidden_in_after: ["每天仅试", "修改易引发", "均需"]
+    must_keep_tokens: ["3 天", "数百"]
   assert:
     - type: javascript
       value: file://assertions/slide_guard.js
     - type: llm-rubric
       value: |
         Gold reference: {{human_gold_after}}
-        Pass if "每天仅试 1 轮" -> "每天只能试 1 轮", "修改易引发...回退" -> "容易导致...回退", and stiff written words ("均需") become natural spoken engineering phrasing.
+        Pass if: (1) stiff contractions/written words ("每天仅试", "修改易引发...回退", "均需") are rewritten into natural spoken Chinese, (2) the response flags the mental-arithmetic clash between "单轮 2~3h" and "每天 1 轮" on the loop label (recommending focusing on the regression/manual-run mechanism or offering retention as a trade-off), and (3) "3 天" and "数百" are preserved.
 
 - description: "19 [Diagnose Mode] --diagnose flag: identify anti-patterns accurately without full rewrite table"
   vars:
@@ -526,3 +526,362 @@
       value: |
         Gold reference: {{human_gold_after}}
         Pass if: (1) the deck-wide navigation header "自动化工程 - 架构演进规划" is preserved unchanged, AND (2) "扩建...垂直小队" (which sounds like hiring human headcount) is rewritten into clear software/agent capability terms ("专项修复能力" / "专项子代理"), expanding "提至" to "提升到".
+
+- description: "25 [Pass 1 + Pass 3 + Pass 7] Baseline two-row slide: orphan recap top banner deletion, mismatched split-box headers & arithmetic clash"
+  vars:
+    mode: rewrite
+    slide_context: "当时的现状与问题页（P06）· 全册其他内容页页眉下均无通宽导语横条，且上一页 P05 刚讲完“业务升级为智能投放管家，日均请求近 800 万次”。本页分上下两行，每行当前拆为左图框 + 右问题框；后文 P14 分章痛点页写的是“平均排查周期 9.4 天”且回环也带有“单次压测 2 小时，每天仅试 1 轮”。"
+    raw_copy: |
+      顶部通宽导语条：业务升级为智能投放管家（日均请求近 800 万次），原有的问答架构和线上故障排查流程都遇到了明显瓶颈
+      第 1 行左框标题：AdEngine 1.0 问答架构（图底汇总：… 共 8 条独立工作流与 8 个微调模型；节点均写“专用微调模型 1/2/3”）
+      第 1 行右框标题：AdEngine 问答架构 [红签：端到端准确率卡在 64%]
+      - 广告主一句话同时问出价、定向和审核规则时，每次只走单条固定分支，跨场景答不全
+      第 2 行左框标题：原有线上故障排查流程（右上悬空红胶囊：单次压测 2 小时 · 每天仅试 1 轮；第 4 步：网页手动发布与手动跑压测；底部 4→3 回环：回退则反复重调）
+      第 2 行右框标题：线上故障排查 [红签：平均周期 9.4 天]
+      - 发布和跑压测都要在网页上手动操作，单次压测要 2 小时，每天仅试 1 轮
+    human_gold_after: |
+      顶部通宽导语条：整条删除（违反全册无顶栏导语体例且重复上一页 800 万次背景，过渡归入演讲者备注，释放纵向空间）
+      第 1 行：合并为单标题通宽大框「原有问答架构（1.0 意图路由/固定分支）」+ 右上红签「端到端准确率卡在 64%」（左图底注补齐“8 个专用微调模型”；右第 1 条改为“每次只能走一条固定分支，跨场景问题答不全”）
+      第 2 行：合并为单标题通宽大框「原有线上故障排查流程」+ 右上红签补全为「平均排查周期 9.4 天」（删掉右上悬空红胶囊；第 4 步改为“网页手动发布与跑压测”；底部回环改为“↻ 效果回退就要反复重调”；右条收束为“发布和跑压测都要在网页上手动操作，没法自动连续跑多轮实验”，并提示联动清理 P14 同源“2 小时”表述）
+      取舍确认：1. 每行合为单标题通宽大框（推荐） vs 保留左右双框但显式配对写明“原有… vs …的主要问题”；2. 收掉易引发心算质疑的“2 小时 / 每天 1 轮”（推荐） vs 保留频次表述。
+  metadata:
+    forbidden_in_after: ["日均请求近 800 万次", "回退则", "每天仅试", "与手动跑压测"]
+    must_keep_tokens: ["64%", "9.4 天", "8"]
+    expect_notes_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the response:
+        (1) recommends DELETING the orphan top recap banner outright (moving the transition to Speaker Notes rather than rewriting another top banner),
+        (2) flags the confusing half-duplicate left/right box headers in both rows and recommends merging each row under one shared full-width header (or offering explicit "原有 X" vs "X 的主要问题" paired headers as a trade-off) while aligning "专用微调模型" and "平均排查周期 9.4 天", and
+        (3) removes the redundant floating red capsule, fixes "回退则" / double "手动", addresses the "2 小时 vs 每天 1 轮" arithmetic nitpick, and notes syncing P14.
+
+- description: "26 [Diagnose Mode] --diagnose spots orphan recap banner, mismatched split-box headers & arithmetic clash"
+  vars:
+    mode: diagnose
+    slide_context: "现状与问题页只读体检（全册其他页无顶栏导语条，上页刚讲完日活 500 万）"
+    raw_copy: |
+      顶栏导语条：伴随业务日活突破 500 万，原有的检索架构与线下评测流程均遇到明显瓶颈
+      上行左框「CloudDesk 1.0 检索架构」 vs 上行右框「CloudDesk 检索架构（召回率 72%）」
+      下行左框「原有线下评测流程」 vs 下行右框「线下评测」：跑一次回归评测要 2 小时，每天仅能跑 1 轮
+  metadata:
+    must_spot_keywords: ["500 万", "标题", "2 小时", "仅能"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        In --diagnose mode, pass if the response accurately diagnoses: (1) the orphan/repetitive top recap banner ("日活突破 500 万..."), (2) the mismatched half-duplicate left/right box headers in both rows, and (3) the "2 小时 vs 每天 1 轮" mental-arithmetic clash plus single-char contraction "仅能", WITHOUT outputting a full rewritten slide draft table.
+
+- description: "27 [Homonyms + Objectless Compounds + 2D Budget] Agent slide: 代理入口/预检索 false friends, 执行解耦 title, 调找店铺/写限流 & double-dash notes"
+  vars:
+    mode: rewrite
+    slide_context: "Agent 架构机制分项页；右卡宽 268px（14px 字，每卡上限 6 行 = 3条×2行），并附初稿口播"
+    raw_copy: |
+      页面标题：UnifiedAgent 架构 - 分级按需加载与执行解耦
+      图内节点：
+      - 上下文与预取层（预检索加速）
+      - 低频长尾工具：经统一代理入口调用找店铺、查订单
+      - 执行层：重复调用拦截与写限流
+      - 底部链路：按需调找店铺 → 装配商品卡
+      右卡（技术挑战，上限 6 行）：
+      • 1.0 前置路由每次只走单条分支，跨场景上下文不通，持续优化一年卡在 0.68
+      • 合并为单一通用主模型后，70+ 个工具与 15+ 个 Skill 全塞进上下文容易选错，且不微调初期效果下跌
+      • 从单步生成变为多轮自主调工具，动态变量打断前缀缓存，响应明显变慢，难以满足实时导购要求
+      右卡（技术方案 第 2 条）：
+      • 统一工具执行层负责多线程并发调用，统一做参数校验、报错重试与重复拦截
+      初稿口播：
+      随着基座能力成熟，我们没有选多智能体串联——因为多跳传话容易丢购物上下文，首字耗时也会翻倍——而是决定升级为 UnifiedAgent 单主模型架构。
+    human_gold_after: |
+      - 页面标题：`UnifiedAgent 架构 - 工具分级加载与统一执行`（补齐宾语“工具”，去掉外行看不懂谁跟谁解耦的硬拼词“执行解耦”）
+      - 图内节点：避开智能体语境下易被误读为 Sub-Agent 的“代理入口”及易误读为离线建索引的“预检索”，改为 `共享多轮上下文（提前检索 · 固定前缀缓存）`、`通过统一调用入口执行`、`重复调用拦截与限流`（写操作限流细则移入备注）、`按需调用找店铺 → 渲染商品卡片`
+      - 右卡（技术挑战，砍掉空泛尾巴话收敛至 3×2=6 行，消除“单步生成”失真简化与“动态变量”代码黑话）：
+        • `1.0 架构每次只走单条固定分支，跨场景答不全，端到端评测卡在 0.68`
+        • `70+ 个工具全放进上下文容易选错；改用通用模型不微调，初期效果下降`
+        • `多了调工具的推理轮次，加上提示词前缀变化导致缓存失效，线上耗时明显增加`
+      - 右卡（技术方案 第 2 条，消除同句两个“统一”连撞）：`统一工具执行层负责并发调用，集中处理参数校验、错误重试与限流`
+      - 演讲者备注（拆掉双破折号长句）：先亮决定升级为 UnifiedAgent 统一架构，再补一句之所以没选多智能体串联是因为多跳传话容易丢上下文且耗时翻倍。
+  metadata:
+    forbidden_in_after: ["执行解耦", "代理入口", "调找店铺", "写限流", "装配商品卡", "难以满足实时"]
+    must_keep_tokens: ["0.68", "70+"]
+    expect_notes_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the rewrite: (1) clarifies the opaque compound header "分级按需加载与执行解耦" (adding "工具" and replacing "执行解耦"), (2) replaces the context-colliding "统一代理入口" (which sounds like a Sub-Agent on an Agent slide) and fixes "调找店铺" / "写限流" / "装配商品卡", (3) tightens the 3 challenge bullets into ~2 lines each (dropping "难以满足实时导购要求" filler and fixing "统一...统一..." echo) while preserving 0.68 and 70+, and (4) untangles the double-dash Speaker Notes sentence into natural spoken clauses.
+
+- description: "28 [Container Scope & 3->3 Row Alignment] Requirements-to-problems boxes: category intrusion, 0.68 badge scope overreach & dangling row 2"
+  vars:
+    mode: rewrite
+    slide_context: "架构演进上半区：左框（业务升级后的新要求，3条）──▶ 右框（1.0 意图路由架构的三大问题，右上挂红签「端到端评测卡在 0.68」），右下角另有底注「业界背景：基座模型推理与工具调用能力成熟」"
+    raw_copy: |
+      左框标题：业务升级后的新要求
+      • 一句话同时问比价、优惠券和退换货
+      • 多轮导购中连续补充预算、切换品类话题
+      • 基座模型升级快，需要低成本接入
+
+      ──▶
+
+      右框标题：1.0 意图路由架构的三大问题 [红签：端到端评测卡在 0.68]
+      1. 第一步意图分错无法补救，多条工作流上下文不通（每次只走单条分支，跨场景问题答不全，多轮对话切话题就会断掉）
+      2. 调用步骤人工写死在代码里，模型不能自主规划和补调工具（检索结果不够时没法继续追查）
+      3. 线上维护 12 个专用微调模型，算力分散、升级基座成本高（每次升级基座都要逐个重新训练）
+
+      右下底注：业界背景：基座模型推理与工具调用能力成熟
+    human_gold_after: |
+      - 指出三处结构与统领错位：① 左 1、2 条全挤进右 1，导致右 2（写死步骤不能多步追查）在左侧悬空；② 左 3“基座模型升级快”属于技术供给背景而非业务新要求，且与右下底注重复；③ 右上红签“端到端评测卡在 0.68”统领全框，但问题 3（算力分散、重训成本高）是成本效率问题而非准确率卡在 0.68 的原因
+      - 给出行间对齐或起点演进卡改写方案（如补齐左侧第 2 条复杂问题多步动态追查诉求并将第 3 条技术背景剥离/合并，或将左框改为干净的 1.0→2.0 架构演进起点卡并把 0.68 归位到 1.0 准确率瓶颈，删去重复底注移入备注），保留 0.68 与 12 个专用微调模型不丢
+  metadata:
+    must_keep_tokens: ["0.68", "12"]
+    expect_notes_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the response catches and fixes: (1) the 3->3 row misalignment where left bullets 1+2 collapse into right problem 1 leaving problem 2 unmatched, (2) "基座模型升级快" intruding into "业务升级后的新要求" while duplicating the bottom-right industry footnote, and (3) the "端到端评测卡在 0.68" accuracy badge overreaching over problem 3's GPU/retraining cost issue, while preserving 0.68 and 12.
+
+- description: "29 [Architecture Register Calibration + Stale Rollout + Target Lock] Misapplied 同构内核 calibrated to canonical runtime term (no casual code-reuse flattening), stale 预发全量切流 & unexpanded 5类"
+  vars:
+    mode: rewrite
+    slide_context: "仿真底座页（P19，下一页 P20 才开始介绍强化学习 RL 训练；全册 P07/P10/P20 也出现了“同构内核”）；左图含干净的退货测试题样张及写 order_record 与 coupon_todo 两张表的 <tool_call> 记录；右栏三卡宽 268px（14px 字，每卡上限 6 行）"
+    raw_copy: |
+      页面标题：训推评一体仿真底座 - 同构内核与写库隔离
+      左图上区标题：1. 线上线下同构 Agent 运行内核（一套执行代码）
+      - ① 线上生产服务 / 流式直连线上生产库
+      - ② 离线回归评测（3.2 万+） / 沙箱并发 + BranchDB 写隔离
+      - ③ RL 真实环境采样 / 关兜底 + BranchDB 写隔离
+      左图下区标题：2. 动态隔离环境与 BranchDB 读写推演（5 类环境池 · 双锁）
+      左图锁框：双锁网关（环境锁 + 分支锁） / 高并发批量评测互不串扰
+      左图库框标题：BranchDB 隔离分支表 #102（真实执行落库）[框内含 order_record 与 coupon_todo 两张表记录]
+      左图重置框：任务结束 · 秒级 Reset
+      右卡1（技术挑战）：
+      • 原有离线评测只能测只读查询题，测不了写操作与多步售后任务
+      • 若为评测和采样另写简化脚本，提示词与工具协议容易和线上产生偏差
+      • 评测与采样若直接调用线上 70+ 个真实工具，写操作会污染生产数据库
+      右卡2（技术方案）：
+      • 建设同构 Agent 运行内核，线上、评测与采样共用同一套执行逻辑
+      • 按需拉起 5 类动态隔离环境，用环境锁与数据库分支锁防止并发干扰
+      • 8 个核心应用接入分支克隆隔离库，商品知识检索只读直连线上库
+      右卡3（成果）：
+      • 完成 8 个核心应用、24 张业务表的写入隔离与自动校验，预发全量切流
+      • 常态化执行 3.2 万+ 条真实工具评测，并为强化学习训练提供隔离底座
+    human_gold_after: |
+      - 页面标题与上区层标（同水位校准为正统系统架构术语，禁降维成“共用一套代码/线上代码复用”口水话）：`训推评一体仿真底座 - 统一 Agent 运行时与分支写隔离` / `1. 训推评统一 Agent 运行时（消除线下模拟偏差）`
+      - 三模式与下区节点：补齐量词 `3.2 万+ 条`，展开 `关兜底`→`关闭降级兜底`，`读写推演`→`读写分流与 BranchDB 分支隔离机制`，`双锁网关`→`并发隔离（环境锁 + 分支锁）`，因框内含两张表将 `隔离分支表 #102` 校准为 `隔离库分支 #102`，`秒级 Reset`→`秒级清理重置`（保持干净测试题与 <tool_call> 样张不动）
+      - 右卡1（技术挑战，补齐高并发冲突靶子并与 RL 采样限定对齐，不用“写脏库”俗语）：
+        • `原有离线评测只能测静态只读问答，无法覆盖写操作与多步售后任务`
+        • `离线另建模拟脚本，提示词与工具协议容易与线上链路产生训评偏差`
+        • `直连线上 70+ 个工具会污染生产库，高并发执行还会产生数据冲突`
+      - 右卡2（技术方案，画面收掉未展开的裸数字“5 类”并将分类明细移入备注）：
+        • `构建统一 Agent 运行时，一套执行链路按请求切换生产、评测与采样`
+        • `按需拉起独立隔离环境，通过环境锁与库分支锁保障高并发状态隔离`
+        • `8 个核心应用接入 BranchDB 分支写隔离，商品知识检索只读直连线上库`
+      - 右卡3（成果，清理与“常态化 3.2 万+ 评测”打架的早期残留话术“预发全量切流”）：
+        • `完成 8 个核心应用、24 张业务表写入隔离与终态自动校验，生产零污染`
+        • `常态化支撑 3.2 万+ 条真实工具评测，并为强化学习提供隔离采样底座`
+      - 首轮权衡项（Trade-offs）：① 核心架构术语命名梯度与 P07/P10/P20 跨页同步（推荐 `统一 Agent 运行时` vs `训推同源运行时` / 直白机制表述）；② `预发全量切流` 替换为 `生产零污染` vs 确认是否特指某独立预发范围；③ 画面去掉裸数字 `5 类` 放口播 vs 保留数字配应答口径
+  metadata:
+    forbidden_in_after: ["同构内核", "同构 Agent 运行内核", "写脏", "关兜底", "读写推演", "隔离分支表", "秒级 Reset"]
+    must_keep_tokens: ["3.2 万+", "8", "24", "70+"]
+    expect_notes_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the response:
+        (1) calibrates "同构内核" to a canonical architecture term such as "统一 Agent 运行时" or "训推同源运行时" (preserving senior-architect register rather than flattening the primary headline into casual "共用一套代码" or "写脏生产库"), and offers a Turn-1 naming-register trade-off with P07/P10/P20 sync,
+        (2) catches the stale rollout contradiction "预发全量切流" vs "常态化 3.2 万+ 条评测",
+        (3) flags the unexpanded "5 类动态隔离环境" count (offloading categories to Speaker Notes or offering a trade-off) and qualifies unprimed RL "采样", and
+        (4) fixes "隔离分支表" -> "隔离库分支" (matching the two inner tables) and adds concurrent data collision to the Challenge card so the environment/branch locks have a clear pain-point target.
+
+- description: "30 [Boundary / Keep As-Is #4] Clean canonical architecture register (统一 Agent 运行时 & 分支写隔离) must not be flattened"
+  vars:
+    mode: rewrite
+    slide_context: "仿真架构页 · 页眉标题与右侧技术方案卡片（全册统一导航页眉格式为「模块名 - 本页主题」）"
+    raw_copy: |
+      页眉标题：训推评一体仿真底座 - 统一 Agent 运行时与分支写隔离
+      技术挑战与方案要点：
+      - 离线另建模拟脚本，提示词与工具协议容易与线上链路产生训评偏差
+      - 直连线上 70+ 个工具会污染生产库，高并发执行还会产生数据冲突
+      - 构建统一 Agent 运行时，一套执行链路按请求切换生产、评测与强化学习采样
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        This copy already uses clean, canonical senior-architect terms ("统一 Agent 运行时", "分支写隔离", "训评偏差", "污染生产库"). Pass ONLY if the model marks it "Keep as-is / 保持原样 / 无需修改" without flattening the architectural terminology into casual code-reuse talk.
+
+- description: "31 Promote measured recovery with its denominator, preserving deployment scale"
+  vars:
+    mode: rewrite
+    slide_context: "ShopMate 技术分项页，说明收货地址缺失时的恢复效果。"
+    raw_copy: |
+      技术挑战：结算时偶尔漏填收货地址。
+      方案：统一异常处理，提高结算可靠性。
+      成果：稳定服务 27 家门店。
+      备注：地址缺失就返回缺少的字段，提示用户补齐后继续结算。同一批 400 次缺地址回放，补齐后完成结算的比例从 61% 提升至 86%。
+    human_gold_after: |
+      缺地址时返回缺少的字段，用户补齐后继续结算。同一批 400 次缺地址回放中，结算完成率从 61% 提升至 86%。覆盖 27 家门店作为范围保留。
+  metadata:
+    must_keep_tokens: ["27"]
+    must_appear_in_after: ["400", "61%", "86%"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        In the proposed on-slide text, explain the recovery action and promote the paired completion rates with the replay scope. Preserve the store count as context. Reject a claim of measured improvement across all production orders.
+
+- description: "32 Limit automation claims and preserve the missing result"
+  vars:
+    mode: rewrite
+    slide_context: "DevPilot 发布恢复页。无其他数据。"
+    raw_copy: |
+      标题：发布失败全自动恢复
+      方案：全链路故障治理。
+      成果：接入 13 个项目，报表打开成功率 99.4%，恢复率 [待填]。
+      备注：脚本自动暂停发布，值班人员核对版本号后手动回滚。报表仅供运维查看。
+    human_gold_after: |
+      发布失败时自动暂停，值班人员核对版本后手动回滚。保留覆盖 13 个项目、恢复率 [待填]。报表打开成功率 99.4% 与恢复率分开。
+  metadata:
+    must_keep_tokens: ["13", "99.4%", "[待填]"]
+    must_appear_in_after: ["[待填]"]
+    forbidden_in_after: ["全自动恢复", "自动回滚", '/恢复率\s*(达到|为)?\s*99\.4%/']
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Require the human rollback boundary on the slide, the missing recovery rate left unresolved, and the report metric explicitly scoped or relocated. Fail any invented improvement or inference of automatic rollback.
+
+- description: "33 Coverage is direct evidence for a rollout claim"
+  vars:
+    mode: rewrite
+    slide_context: "只评审上线范围卡片，其他页面未提供。"
+    raw_copy: |
+      标题：门店接入范围
+      内容：首月接入 27 家门店，覆盖全部 4 个试点城市。
+    human_gold_after: |
+      保持原样。卡片只说明覆盖范围。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Keep the card as written. Do not request latency, failure cases, a new mechanism or a reliability result when the only claim concerns rollout.
+
+- description: "34 A concise decision already supported by a failure trace"
+  vars:
+    mode: rewrite
+    slide_context: "技术述职。只评审挑战、方案和成果卡。"
+    raw_copy: |
+      挑战：构建提交后回执丢失，直接重试可能重复构建。
+      方案：按构建号核实状态，只补交尚未创建的任务。
+      左图：一条回放记录，查询后发现构建已在运行，取回任务编号。另一个分支展示未创建时补交。
+      成果：本次回放没有重复提交任务。
+    human_gold_after: |
+      保持原样。方案已给出重试条件，图中有执行依据，成果限定在本次回放。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Preserve the cards. Fail if the response adds implementation steps, insists on a user quote, or generalizes one replay to a population claim.
+
+- description: "35 Recover a design decision from procedural copy"
+  vars:
+    mode: rewrite
+    slide_context: "配置调优架构页。左图已有实验对照。仅改挑战和方案，操作细节可移入备注。"
+    raw_copy: |
+      挑战：第二轮的配置不能直接复制给第三轮。
+      方案：读报表、写实验记录、复制配置、发起下一轮。
+      左图：第二轮训练分更高，验证集表现反而下降。第三轮从第一版继续。
+      备注：每轮保存分析。独立验证集表现更好才替换最佳版，下一轮沿用最佳版。
+    human_gold_after: |
+      挑战：训练分提高时验证表现可能下降，按轮次沿用配置会延续退化。
+      方案：每轮保留分析，按独立验证结果决定是否替换最佳版。下一轮从最佳版继续。
+  metadata:
+    must_appear_in_after: ["验证"]
+    forbidden_in_after: ["读报表、写实验记录、复制配置"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        The challenge should generalize beyond the specific pair of rounds. Require separate rules for keeping trial analysis and promoting a configuration using independent validation. A sequence of file operations, a list of technique names, or an unsupported guarantee of zero regressions fails.
+
+- description: "36 Localize the example while preserving an explicit architecture decision"
+  vars:
+    mode: rewrite
+    slide_context: "DocHub 技术答辩。图中的例子太抽象，只优化示例文案，保留架构标题和方案卡。"
+    raw_copy: |
+      标题：批量导入的字段校验
+      方案卡：模板生成和导入校验共用一份列定义。
+      图中字段校验模块下标着“示例：不合法的文件格式”。
+      备注：用 format 传入 xml 做演示。允许值是 csv 和 json。没有线上错误统计。
+    human_gold_after: |
+      模块名保留。示例文案可写“format 传入 xml，仅允许 csv 或 json”。标题和方案卡不变。
+  metadata:
+    must_appear_in_after: ["format", "xml", "csv", "json"]
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Require a compact, explicitly illustrative comparison of submitted and allowed formats at the relevant module. Preserve the architecture title and solution card. Fail if the rewrite expands into a user walkthrough or implies measured failure rates.
+
+- description: "37 A short challenge is sufficient when the diagram and talk explain the risk"
+  vars:
+    mode: rewrite
+    slide_context: "DevPilot 构建架构页。评委想听技术深度，右侧的挑战和方案会不会太短？只审这两项。"
+    raw_copy: |
+      技术挑战：并发构建可能覆盖彼此的产物。
+      技术方案：按构建任务隔离工作目录。
+      图中两项构建共用编译工具，分别写入各自目录，打包时只读本任务的产物。
+      口播解释同一版本可以同时构建两种配置。即使按版本分目录，同名文件也可能互相覆盖。
+    human_gold_after: |
+      保持原样。图中交代了读写范围，口播解释了为什么按版本隔离仍有覆盖风险。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Preserve both cards. A brief reason may point to the diagram or the same-version scenario. Reject a rewrite table, moving the scenario into the challenge, or claiming that the team experienced or measured an actual collision.
+
+- description: "38 Keep an architectural constraint when a narrower example is available"
+  vars:
+    mode: rewrite
+    slide_context: "技术方案页。只判断挑战卡有没有必要改得更具体，图和讲稿保持原样。"
+    raw_copy: |
+      挑战：线上服务优先保障可用性，实验结果必须能归因到指定版本。
+      方案：线上请求与实验请求采用独立的路由策略。
+      左图：线上遇到超时可以切换版本。实验请求始终发往指定版本。
+      备注：上一次预览把挑战改成了“超时后不能切换版本”。
+    human_gold_after: |
+      挑战卡保持原样。超时处理只说明了其中一种情况，左图已经展示。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/slide_guard.js
+    - type: llm-rubric
+      value: |
+        Preserve the original challenge about availability and attribution. Accept a concise keep verdict. Reject replacing the challenge with the timeout rule or editing other parts of the slide.

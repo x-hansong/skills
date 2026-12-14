@@ -1,4 +1,4 @@
 interface:
   display_name: "Tech Slide Polish"
-  short_description: "Audit and rewrite technical slide copy into plainspoken senior-engineer language with before/after comparisons"
-  default_prompt: "Use $tech-slide-polish to audit this slide's copy and propose plainspoken before/after rewrites."
+  short_description: "Audit and rewrite technical slide copy into crisp senior-architect language with before/after comparisons"
+  default_prompt: "Use $tech-slide-polish to audit this slide's copy and propose crisp senior-architect before/after rewrites."

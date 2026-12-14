@@ -228,17 +228,19 @@ Then run `/setup-matt-pocock-skills` once in each repo where you use them and pi
 
 ## Writing
 
-Audit and rewrite technical slide copy, architecture review decks, and engineering reports into plainspoken senior-engineer language — stripping telegraphic contractions, corporate or academic packaging, unexplained internal jargon, cramped on-slide JSON, and outline scaffolding while keeping metrics and box-width budgets intact.
+Structure, visualize, and polish technical presentations as a three-stage pipeline: first lock cross-slide reveal pacing and summary-detail-summary hierarchy (`tech-deck-narrative`), then replace prose-stuffed boxes with relationship-led spatial archetypes and concrete micro-artifacts (`tech-slide-diagram`), and finally polish per-slide copy into crisp senior-architect language (`tech-slide-polish`).
 
 | Skill | Invoke | Use it for |
 | --- | --- | --- |
+| [`tech-deck-narrative`](skills/writing/tech-deck-narrative/SKILL.md) | you or the agent | Cross-slide reveal pacing (progressive arcs and answer-first Executive Summary / BLUF decks), summary-detail-summary alignment, parent-child TOC collision fixes, and `--diagnose` structural audits across multi-page PPT/SVG/XMind outlines |
+| [`tech-slide-diagram`](skills/writing/tech-slide-diagram/SKILL.md) | you or the agent | Technical diagram redesign blueprints or direct SVG/diagram redraws using relationship-led view selection, 15 combined-view patterns, 6 spatial archetypes, purified micro-artifacts, 3-tier container depth, and orthogonal routing — plus `--diagnose` visual critiques and `--deck-plan` multi-slide layout variety planning |
 | [`tech-slide-polish`](skills/writing/tech-slide-polish/SKILL.md) | you or the agent | Before/after slide copy polish, speaker-notes offloading, or `--diagnose` read-only audits on PPT/SVG/Markdown slide outlines |
 
 ```bash
-npx skills add x-hansong/skills -g -a claude-code -a codex --skill tech-slide-polish
+npx skills add x-hansong/skills -g -a claude-code -a codex --skill tech-deck-narrative --skill tech-slide-diagram --skill tech-slide-polish
 ```
 
-Regression suite (Promptfoo + deterministic guards over desensitized before/after pairs): see [`evals/tech-slide-polish/`](evals/tech-slide-polish/README.md).
+Regression suites (Promptfoo + deterministic guards over desensitized before/after pairs): see [`evals/tech-deck-narrative/`](evals/tech-deck-narrative/README.md), [`evals/tech-slide-diagram/`](evals/tech-slide-diagram/README.md), and [`evals/tech-slide-polish/`](evals/tech-slide-polish/README.md).
 
 ## License
 

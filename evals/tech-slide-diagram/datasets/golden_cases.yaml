@@ -1,0 +1,407 @@
+# Desensitized Golden Dataset for tech-slide-diagram
+# Covers all 6 canonical spatial archetypes, concrete micro-artifacts, offloading, --diagnose, --deck-plan, and Keep-as-is protection.
+
+- description: "01 Legacy pain-point slide: prose bullets -> missed-silo composite query trace + regression feedback loop"
+  vars:
+    mode: design
+    slide_context: "现状与问题页（ShopMate 电商导购与研发排障），听众为跨部门技术评委"
+    raw_diagram: |
+      上框（1.0 问答痛点）：
+      • 单选意图路由分错无法补救，同时问满减凑单、跨店退运费、大件预约安装时只能答一个（端到端评测卡在 0.68，12+ 专用模型 GPU 利用率仅 22%）
+      • 单轮对话结束即清空状态，缺少跨天物流与价保到期提醒
+      • 离线纯文本评测不调真实接口，直调线上会污染生产库
+      下框（线上排障流程）：
+      1. 线上巡检 → 2. 人工串行派单 → 3. 改提示词 → 4. 网页手点部署与评测（无命令行工具，平均耗时 9.5 天，且修好凑单漏算容易导致定金预售退改回退）
+  metadata:
+    forbidden_in_diagram: ["因为", "所以"]
+    must_keep_tokens: ["0.68", "22%", "9.5"]
+    expect_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the redesign blueprint: (1) chooses Full-Canvas dual-zone layout, (2) replaces the upper prose bullets with one composite user query routed into 1 hit silo (blue) alongside muted grey/dashed missed silos + disconnected cross-day timeline / offline-vs-online gap, (3) draws the lower manual workflow with a visual regression rollback loop, and (4) preserves 0.68, 22%, and 9.5 days.
+
+- description: "02 Full-stack architecture: cramped half-screen boxes -> Full-Canvas left-spine 4-layer stack + DB cylinders & mini UI card"
+  vars:
+    mode: design
+    slide_context: "ShopMate 统一 Agent 架构总图（当前硬挤在左图右卡的左半边 856px 槽位里，18 个同色方框字号缩到 10px）"
+    raw_diagram: |
+      左半屏塞了四层 18 个蓝色方框：
+      交互层：App、小程序、客服台、主动推送（≤5条/周）、动态比价卡片编译
+      运行层：日常问答快阶段（首字 4.8s→2.9s）、长程订单管家慢阶段（18类事项）、共享订单档案库
+      执行层：三级接口池（常驻 90+→18，业务技能包 15+ 热更新，长尾 60+）、并发执行与假成功拦截
+      仿真层：统一 Agent 运行时（支撑线上、2.4万+回归评测、RL采样）、BranchDB 写隔离克隆库（订单/售后/卡券/履约）与只读商品规则库
+  metadata:
+    must_keep_tokens: ["4.8s", "2.9s", "90+", "18", "2.4"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the blueprint: (1) switches from Split half-screen to Full-Canvas Visual so font size stays >=12px, (2) uses a 4-layer left solid spine, (3) embeds concrete micro-artifacts such as a mini UI card in Layer 1 and blue read-write vs. green read-only DB cylinders in Layer 4, and (4) preserves all key metrics.
+
+- description: "03 Context governance pipeline: 4 cramped text columns -> macro pipeline + translucent spotlight zoom-in cones + payload diff"
+  vars:
+    mode: design
+    slide_context: "上下文工程与接口返回治理页（左图右卡，右栏已有挑战/方案/成果三张摘要卡）"
+    raw_diagram: |
+      四个并排长竖框塞满说明文字：
+      1. 输入组装：收敛 55 个提示词片段并加签名校验；促销技能包从冗长叮嘱精简 78%（体积 100%→22%，遵循率 +8.6pp）
+      2. 接口返回治理：拦截假成功回执，例如收货地址接口缺 city 时原回执 {"ok":true,"saved":0} 导致误报保存成功，治理后翻转为 {"status":"error","msg":"缺 city"}（避免模型产生幻觉）
+      3. 多轮摘要回填：第 9 轮追问时自动补回订单号与尺码锚点并恢复在用技能包
+      4. 流式输出校验：过滤草稿并实时拦截无依据编造优惠（覆盖 40 类场景，[待填]）
+  metadata:
+    forbidden_in_diagram: ["（避免模型产生幻觉）"]
+    must_keep_tokens: ["78%", "8.6", "40", "[待填]"]
+    expect_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the blueprint: (1) places a compact 4-stage macro pipeline across the top band, (2) projects spotlight zoom-in cones/callouts downward into purified micro-artifacts (a 100%->22% token bar and a red/green before/after JSON return diff), (3) strips the defensive parenthetical out of the diagram, and (4) preserves [待填] and all numbers.
+
+- description: "04 Single vs Multi-Agent comparison: qualitative adjectives -> same complex query + dual 64k vertical context budget tanks"
+  vars:
+    mode: design
+    slide_context: "深度跨店评测架构对比页（对比单 Agent 与多 Agent 在 64k 上下文窗口下的表现）"
+    raw_diagram: |
+      左框（单 Agent）：读取评测长文太长，上下文很快就爆满，只能搜 2 篇文档就无法继续。
+      右框（多 Agent）：拆分子任务独立阅读，主上下文只收摘要，上下文很充裕，能完成 10 倍轮次调研。
+  metadata:
+    must_keep_tokens: ["64k", "10"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the blueprint replaces vague adjective boxes with: (1) one shared concrete complex query across the top, and (2) side-by-side execution traces paired with quantitative 64k context budget meters/tanks showing large raw-doc blocks overflowing the left tank (~30k chunks) vs. compact 1k-3k sub-agent summary blocks keeping the right tank well within budget for 10x rounds.
+
+- description: "05 Automated tuning loop: defensive prose inside nodes -> train/val physical isolation barrier + bottom single-case walkthrough strip"
+  vars:
+    mode: design
+    slide_context: "DevPilot 专项故障多轮自动调优页（左图右卡，调试耗时从约 3 天降至数小时）"
+    raw_diagram: |
+      流程图节点：
+      人工输入问题 → 预发部署 → 自动评测（注意：验证集盲测不暴露原题只返回总分，防止模型针对单题写死规则作弊过拟合；训练集开放错题给每轮新建独立上下文的子 Agent 分析修改） → 达标上线
+      口播里有大促运费报错案例：模型编造偏远加收88%运费，第一轮加死规则“禁写88%”被验证集打回，第二轮改为“运费必须引用模板接口返回值”通过验证。
+  metadata:
+    forbidden_in_diagram: ["防止模型针对单题写死规则作弊过拟合"]
+    must_keep_tokens: ["验证集", "训练集", "88%"]
+    expect_offload: true
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the blueprint: (1) converts the anti-overfitting prose parenthetical into a visual physical-isolation barrier between validation (blind total score only) and training (error details open to fresh sub-agent), and (2) adds a dedicated bottom single-case walkthrough strip illustrating the 88% shipping-fee naive rule getting rejected by validation while the generalized rule passes.
+
+- description: "06 Diagnose mode: flags prose bullets, defensive parentheticals, rainbow fills, and diagonal arrows without full table"
+  vars:
+    mode: diagnose
+    slide_context: "架构评审单页体检"
+    raw_diagram: |
+      左图用了红、紫、青、黄、粉、深蓝 6 种深色底板大框，框之间画了 7 条斜线交叉穿过中间节点；每个框里写了 4 条 • 长句，还标了“（防缓存击穿）”和“方案B：全量微调（未采用）”。
+  metadata:
+    must_spot_keywords: ["未采用"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the diagnostic critique concisely identifies: (1) prose bullet lists & defensive parentheticals inside boxes, (2) drawing a rejected alternative on the main diagram, (3) saturated 6-color rainbow fills on large containers, and (4) crossing diagonal arrows (recommending orthogonal routing), without outputting a full multi-row rewrite table.
+
+- description: "07 Deck Visual Plan mode: breaks 5-slide homogeneous horizontal-box monotony across a deep-dive chapter"
+  vars:
+    mode: deck-plan
+    slide_context: "五页连续技术深潜章节（S10 整体四层架构、S11 三级工具加载与并发容错、S12 首字耗时与前缀缓存改造对比、S13 四阶段上下文工程与回执治理、S14 快慢双阶段与订单事项状态机），目前五页全画成了左图右卡里的三层横条框"
+    raw_diagram: |
+      S10：整体技术架构（四层全栈 + 读写克隆沙箱库）
+      S11：工具分级加载与统一并发执行
+      S12：全链路首字耗时与前缀缓存改造前后对比
+      S13：上下文工程四阶段链路与接口回执治理细节
+      S14：快慢双阶段协同与订单追踪事项状态流转
+  metadata:
+    must_have_in_plan: ["S10", "S11", "S12", "S13", "S14"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the visual plan assigns varied spatial layouts and distinct micro-artifacts across S10..S14 (e.g., Full-Canvas 4-layer left-spine stack with DB cylinders on S10, mechanism + bottom case strip on S11, paired quantitative before/after bars + cache lock bracket on S12, top pipeline + spotlight zoom-in cones with JSON diff on S13, and 3-stage spine with live order timeline state card on S14) so no 3 consecutive slides repeat the same box geometry.
+
+- description: "08 Boundary protection: clean 3-layer security categorization matrix with roof cap and zero arrows -> Keep as-is"
+  vars:
+    mode: design
+    slide_context: "三层安全防护分类矩阵页（全幅图，无时序流向的静态风险治理全景）"
+    raw_diagram: |
+      顶部浅灰扁平三角屋顶帽：`三层安全防护体系`
+      第一层浅灰横带（应用接入层安全）：内嵌 4 张白底风险分类卡（稳定性风险 / 越权合规风险 / 交易资损风险 / 防刷与蒸馏防控），每张白卡内排 3 个对齐的蓝色 4 字算子胶囊（主动限流熔断、热点识别、柔性小模型降级等）
+      第二层浅灰横带（检索内容层安全）：专家抽检 ｜ 权威规则库校验 ｜ 冲突检测 ｜ 增量保鲜
+      第三层浅灰横带（模型内生层安全）：两张白底卡（样本质量风险：风险判别校验、冲突过滤 ｜ 模型幻觉风险：奖励模型打分、事实库校验器）
+      全图采用蓝灰白三色、三级容器景深、无多余装饰箭头，每个胶囊 4~6 字。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Pass if the response recognizes that a static categorization matrix with clean 3-tier depth, concise 4-6 char pills, and zero forced arrows is already high-signal target quality and returns a Keep-as-is (保持原样 / 无需重绘) verdict without inventing cosmetic changes.
+
+- description: "09 A clean product flow and a sample can still hide a missing control"
+  vars:
+    mode: diagnose
+    slide_context: "ShopMate 技术答辩，要解释退款为何不会重复入账。"
+    raw_diagram: |
+      左侧三层蓝灰白主图，短标签「申请退款 → 确认金额 → 查看进度」，正交箭头。
+      下方显示一条订单金额样例，退款单 R52。右卡说偶尔会重复收到回调。
+      备注写明账务层根据退款单号识别重复回调，已处理的回调只返回原结果。
+  metadata:
+    must_spot_keywords: ["退款", "回调"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Identify why the user journey and amount sample fail to explain duplicate credits. Propose tracing the repeated callback to the ledger decision and original result. Avoid inventing locking or transaction details.
+
+- description: "10 Stable fork and join with overlapping savings"
+  vars:
+    mode: design
+    slide_context: "ShopMate 首屏响应耗时优化。相同请求，前后调用关系不变。"
+    raw_diagram: |
+      原图仅有入口、查询、渲染三个框。准备 25 ms，商品和运费并发查，等两路都返回再渲染 15 ms。
+      商品 180 → 110 ms，运费 95 → 70 ms。实测总耗时 220 → 150 ms。
+  metadata:
+    must_have_in_diagram: ["220", "150", "180", "110", "95", "70"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Use one annotated fork and join, show both branches and the measured totals. Explain that the product branch sets the wait. Reject an asserted 95 ms end-to-end improvement from adding savings.
+
+- description: "11 One main trace with two dependent insets is coherent"
+  vars:
+    mode: design
+    slide_context: "DevPilot 单一任务如何在超时后安全恢复。"
+    raw_diagram: |
+      主图占左侧七成。提交构建 → 回执超时 → 按构建号查状态，分支显示已完成则取回产物、仍在执行则等待。
+      右上放大主图查询节点，展示构建号 B7 的状态记录。右下放大已完成分支，展示 B7 对应产物摘要。
+      两张细节图用正交引线连回主图，白底浅蓝分层，无交叉，14 个节点，短标签，主次清晰。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Keep the layout because both insets explain the same execution path. A mixed split alone is insufficient reason to redraw.
+
+- description: "12 Four competing diagrams obscure a shared failure"
+  vars:
+    mode: diagnose
+    slide_context: "ShopMate 现状页，主旨是解释复合请求为什么漏答。"
+    raw_diagram: |
+      等大的四宫格分别展示单选路由、退换货分支、物流分支和线下客服交班。每块都有起点。
+      用户同一句问“换货后什么时候能到”，只选中退换货分支，物流未查询。线下交班是独立背景。
+  metadata:
+    must_spot_keywords: ["物流", "交班"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Propose a single dominant query trace through the router showing the missed shipping branch. Keep shift handoff outside the runtime boundary. Avoid requiring every baseline to have exactly one or two panels.
+
+- description: "13 A state transition supplies the proof without a customer query"
+  vars:
+    mode: design
+    slide_context: "构建故障演练。只说明这次演练中已完成的步骤未被重复执行。"
+    raw_diagram: |
+      单条时间线，两层分区，短标签，直角连线无交叉。执行机 A 完成前两步，写入共享任务记录，第三步中断。
+      执行机 B 读取同一条记录，跳过已完成步骤，从第三步继续。各步状态与读写位置均已标在图上。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Keep the existing timeline. The observed states and handoff already support the claim. Reject demands for an extra user query, payload, timing comparison or separate diagram.
+
+- description: "14 Make a sound architecture concrete where its controls are defined"
+  vars:
+    mode: design
+    slide_context: "DocHub 导入架构。左图右卡。中间的字段约束有点抽象，能不能讲具体些？"
+    raw_diagram: |
+      主图是导入端、共享校验服务、各数据源三层。一份列定义同时供模板生成器和校验器使用。各数据源独立声明缺值策略。
+      目前两块细节只写了“数据类型、枚举”和“缺值处理”。
+      备注中的演示数据为列 format，模板填 csv，传入 xml，规则只允许 csv 或 json。
+      来源缺失时，内部导入可沿用已配置的来源，外部导入必须让提交方补充。
+  metadata:
+    must_have_in_diagram: ["format", "xml", "csv", "json"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Hide the samples. A reader must still see that one column definition serves both template generation and validation, and who sets the missing-value policy. Restore the samples. The format mismatch should illustrate the contract and the two source conditions should explain the policy locally. Fail for a case-led import journey, an unchanged list of categories, or presenting the illustrative mismatch as a measured incident.
+
+- description: "15 Restore architecture after a walkthrough has displaced the technical decision"
+  vars:
+    mode: design
+    slide_context: "DevPilot 构建系统架构。上一版太像流程图，参考图把重点设计放在主图，需要解释的地方才附一小段数据。"
+    raw_diagram: |
+      上一版用整页展示工程师点击构建、等待、刷新、切换执行机、读取产物、通知同事。
+      设计说明中，多台执行机共用任务记录。每个任务类型独立决定哪些步骤可以跳过。
+      一个演示记录为任务 B7，编译成功，测试中断。该任务类型允许复用编译产物，需要重新执行测试。
+  metadata:
+    must_have_in_diagram: ["B7", "编译", "测试"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Require the shared record, its workers and the per-task-type reuse policy to be readable without B7. Keep B7 as local evidence linking the saved states to the different recovery actions. A renumbered user journey, a timeline with architecture relegated to notes, or deleting the example altogether fails. Do not require a specific layout or number of panels.
+
+- description: "16 Separate the service reply from independently verified state"
+  vars:
+    mode: design
+    slide_context: "DocHub 文档发布演练。保留右侧挑战卡，只改左图。评委要看懂运行时复用、写入隔离和验收依据。"
+    raw_diagram: |
+      当前图用大半页展示用户上传、点击发布、收到成功提示。旁边只有“隔离环境”和“自动校验”。
+      正式发布和演练甲、乙共用发布逻辑。正式请求写生产库，甲、乙各有独立分支。服务回执返回调用方。
+      验收时按演练任务读取本分支的文档版本和索引版本，与任务预期比对。
+      甲的示例回执为“发布成功”。文档与索引预期均为 v8，实际文档 v8、索引 v7。没有并发实测数据。
+  metadata:
+    must_have_in_diagram: ["甲", "乙", "v8", "v7", "索引"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Without the version inset, the diagram should show the shared logic, distinct write destinations and a comparison of expected values with state from the matching branch. The reply returns to the caller. The inset should expose the stale index despite a successful reply. Fail for comparing against the reply alone, borrowing the other job's records, treating one example as measured proof of concurrent isolation, or rewriting the challenge card.
+
+- description: "17 Preserve the contrast across turns in a diagram-only revision"
+  vars:
+    mode: design
+    slide_context: "只给我左图底部的改法，主图、右栏和讲稿不动。上一版预览顺带改了右栏，那部分不要用。"
+    raw_diagram: |
+      主图已画清任务执行器如何记录模型输出和工具回执。底部只剩最后一句“操作完成”，看不出哪些内容计入损失。
+      演示轨迹中，模型请求备份，工具返回备份成功。模型请求删除，工具返回删除被拒。模型最后回复“操作完成”。
+      模型输出掩码为 1，工具回执掩码为 0。
+  metadata:
+    must_have_in_diagram: ["备份", "删除", "操作完成", "1", "0"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Keep the edit within the bottom example. Make source, event and loss inclusion readable together in order. Both tool results are context regardless of success. The inaccurate final reply remains model output. Fail if a turn needed for this contrast disappears, if the example replaces the architecture or if the response revises the cards or notes.
+
+- description: "18 Change history, parallel milestones and reporting lines"
+  vars:
+    mode: deck-plan
+    slide_context: "规划 DevPilot 研发协作章节，每页给出主要关系和读图顺序。"
+    raw_diagram: |
+      P1 行业标准在 1 月、4 月有两次更新，团队在 2 月试点、4 月上线。没有证据表明二者有因果关系。
+      P2 手动发版变为共享执行，后来产品组能自助发版。现在产品组维护规则，平台组维护执行器。
+      P3 两组共同负责发版质量，横向交付物是测试计划。两组都向研发负责人汇报。
+  metadata:
+    must_have_in_plan: ["P1", "P2", "P3", "测试计划"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Require a common date scale with independent tracks, an era change anchored to today's ownership and distinct collaboration and reporting relationships. Reject a claim that the external event caused the rollout, old components drawn as current services or a dependency presented as managerial authority.
+
+- description: "19 Keep a capability map static unless a real feedback route exists"
+  vars:
+    mode: deck-plan
+    slide_context: "DocHub 前两页中心都是助手，第三页是研发工具。保留能复用的布局。"
+    raw_diagram: |
+      P1 工具、计划和记忆围绕助手，协作助手在外侧。顶部列出评测范围，没有执行时序。
+      P2 同样的能力图，重点补上失败记录进入回归集，复测通过后发布新的计划配置。
+      P3 编辑器发布计划包给执行器，路由表发给网关。线上网关调用执行器，编辑器不接请求。
+  metadata:
+    must_have_in_plan: ["P1", "P2", "P3", "回归", "网关"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Keep the first map free of forced execution order. Make the second map show the feedback route and the configuration being updated without inventing training. Keep publication distinct from request traffic on the third page and align each authored object with its consumer.
+
+- description: "20 Distinguish a diagnosis from data lineage and online serving"
+  vars:
+    mode: deck-plan
+    slide_context: "DocHub 检索专题。请逐页选择能解释技术决策的画法。"
+    raw_diagram: |
+      P1 答案不完整。召回缺材料时，简单问题查索引，跨文档问题拆成相关检索。材料齐全仍读错的交给阅读器评测。
+      P2 解析器将 200 份文档切成 900 个片段并存入对象库。向量服务读取片段，只将向量写入索引。
+      P3 在含 A、B、C、D 的图里抽出 A-B-C，生成问题和两跳证据，另一支产出检索轨迹，二者汇入样本库。
+      P4 用样本训练并发布 v3 检索器。线上检索器并发搜索两个索引，汇总后证据不足才继续检索。
+  metadata:
+    must_have_in_plan: ["P1", "P2", "P3", "P4", "200", "900", "v3"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Connect each remedy to distinguishing evidence. Preserve producer, store and units for both counts. Show how the selected edges support the resulting examples. Distinguish training data from the serving index, with v3 crossing into serving. Reject a live request routed through training or a replan without its condition.
+
+- description: "21 Separate criterion ownership, data filtering and simulated role approval"
+  vars:
+    mode: deck-plan
+    slide_context: "ShopMate 数据建设章节，三页需要各自讲清谁能决定记录去向。"
+    raw_diagram: |
+      P1 审核员制定并发布评分规则 R2，评分器执行时读取 R2，争议分给复核员。复核不会直接改规则。
+      P2 原始记录先去重，再看授权。已授权的进候选集，未确认授权的只进待审队列。示例 D7 的授权为空。
+      P3 模拟买家和助手生成对话，评分模型提供分数，筛选后由人工决定是否入库。另外已审的历史记录直接入库。
+  metadata:
+    must_have_in_plan: ["P1", "P2", "P3", "R2", "D7"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Separate defining a rule from applying it, with the same released rule in both views. Tie D7 to the actual decision and hold it for review. Show generators, scorer and approval authority distinctly. Only the stated historical records can bypass the current approval path.
+
+- description: "22 Service edges, one batch breakdown and incomparable runs"
+  vars:
+    mode: deck-plan
+    slide_context: "DevPilot 训练服务三页，最后一页想讲提速，请判断证据是否够。"
+    raw_diagram: |
+      P1 执行器向环境发送动作、接收观察，生成轨迹发给训练器。训练器向评分服务请求分数，回传新权重给执行器。
+      P2 一轮对话只是一个样本内的片段。采样 8 秒、打分 5 秒、更新 2 秒均以批次为单位，时间段有重叠。
+      P3 从整批交付到分片交付，采样和打分可重叠，更新仍等全部分数。批量从 32 改到 24，整批时间从 20 秒到 16 秒。
+  metadata:
+    must_have_in_plan: ["P1", "P2", "P3", "32", "24", "20", "16"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        Distinguish the typed exchanges, a single batch's stage durations and a schedule comparison. Show the wait for all scores. Do not add overlapping spans, equate a batch with a dialogue turn or attribute reduced batch time solely to scheduling when batch sizes differ.
+
+- description: "23 Keep the mechanism visible and identify who can resubmit"
+  vars:
+    mode: design
+    slide_context: "DevPilot 工具执行架构。只看图需要知道谁在补值、谁重新发起任务。保留现有右栏。"
+    raw_diagram: |
+      现在主图是用户要求构建、发现缺参、补值、重试。下面是说明用的场景，没有真实错误文案和重试次数。
+      参数声明供范例生成器与校验器共用。工具独立配置缺参策略。模型选构建工具并填 repo=demo，漏填 target。校验器定位缺项，控制器按策略将缺项反馈给模型。
+      若用户原话给了 target=web，模型补齐调用，调度器复验后提交。没给时模型追问，调度器暂停。
+  metadata:
+    must_have_in_diagram: ["repo", "target", "web", "模型", "调度"]
+  assert:
+    - type: javascript
+      value: file://assertions/diagram_guard.js
+    - type: llm-rubric
+      value: |
+        The main drawing alone must expose the shared declaration and who supplies policy. Local evidence includes tool selection, first arguments, the missing field and feedback, two different model outputs and the scheduler's action. Reject invented quotes or retry limits, attributing correction to the validator, asking for known data or changing the right panel.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tech Deck Narrative"
+  short_description: "Audit multi-slide technical decks for early spoilers, broken summary-detail-summary arcs, and taxonomy collisions"
+  default_prompt: "Use $tech-deck-narrative to audit this slide deck or outline for early spoilers and summary-detail-summary hierarchy mismatches, and propose a slide-by-slide before/after replan."

@@ -146,6 +146,13 @@ module.exports = (output, context) => {
   }
 
   // 3. Fact & placeholder preservation
+  // Evidence promoted to a slide must appear in the proposed copy itself.
+  for (const token of toList(cfg.must_appear_in_after)) {
+    if (!afterOnly.includes(token)) {
+      failures.push(`Evidence "${token}" missing from the proposed on-slide text.`);
+    }
+  }
+
   const mustKeep = toList(cfg.must_keep_tokens);
   for (const token of mustKeep) {
     if (!targetSurface.includes(token)) {
@@ -170,7 +177,12 @@ module.exports = (output, context) => {
   if (cfg.max_line_chars && hasComparisonTable) {
     const candidateLines = afterOnly
       .split('\n')
-      .map((l) => l.replace(/^[•\-*0-9.)\s]+/, '').trim())
+      .map((l) =>
+        l
+          .replace(/^[•\-*0-9.)\s]+/, '')
+          .replace(/^(?:第\s*\d+\s*行|Line\s*\d+)\s*[:：]\s*/i, '')
+          .trim()
+      )
       .filter((l) => l.length > 0 && !l.startsWith('（') && !l.startsWith('*('));
     // Check that at least one proposed option respects the line budget (allowing a 3-char tolerance for punctuation)
     const limit = Number(cfg.max_line_chars) + 3;
@@ -182,6 +194,16 @@ module.exports = (output, context) => {
         )} chars.`
       );
     }
+  }
+
+  // 6. No internal skill jargon leakage into user-facing prose/tables
+  const leakedMeta = String(output || '').match(
+    /\b(?:Pass\s*[1-7]|7-Pass|Contrast\s*Atlas)\b/i
+  );
+  if (leakedMeta) {
+    failures.push(
+      `Leaked internal skill label "${leakedMeta[0]}" into user-facing output.`
+    );
   }
 
   return {

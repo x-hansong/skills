@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: "tech-slide-diagram regression benchmark (spatial archetypes, micro-artifacts, offloading & boundary protection)"
+
+prompts:
+  - file://prompts/skill_runner.js
+
+providers:
+  - id: "{{env.PROMPTFOO_MODEL}}"
+    config:
+      temperature: 0.0
+
+defaultTest:
+  options:
+    provider:
+      id: "{{env.PROMPTFOO_JUDGE_MODEL}}"
+      config:
+        temperature: 0.0
+
+tests: file://datasets/golden_cases.yaml

@@ -17,10 +17,11 @@ if [ -z "${PROMPTFOO_MODEL:-}" ]; then
     export OPENAI_API_KEY="$OPENROUTER_API_KEY"
     export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}"
     export PROMPTFOO_MODEL="openai:chat:openai/gpt-4.1-mini"
-  elif [ -n "${OPENAI_COMPATIBILIY_API_KEY:-}" ]; then
-    export OPENAI_API_KEY="$OPENAI_COMPATIBILIY_API_KEY"
-    if [ -n "${OPENAI_COMPATIBILIY_API_BASE_URL:-}" ]; then
-      export OPENAI_BASE_URL="${OPENAI_BASE_URL:-$OPENAI_COMPATIBILIY_API_BASE_URL}"
+  elif [ -n "${OPENAI_COMPATIBILITY_API_KEY:-${OPENAI_COMPATIBILIY_API_KEY:-}}" ]; then
+    export OPENAI_API_KEY="${OPENAI_COMPATIBILITY_API_KEY:-$OPENAI_COMPATIBILIY_API_KEY}"
+    COMPAT_BASE="${OPENAI_COMPATIBILITY_API_BASE_URL:-${OPENAI_COMPATIBILIY_API_BASE_URL:-}}"
+    if [ -n "$COMPAT_BASE" ]; then
+      export OPENAI_BASE_URL="${OPENAI_BASE_URL:-$COMPAT_BASE}"
     fi
     export PROMPTFOO_MODEL="openai:chat:gpt-4.1-mini"
   else
@@ -34,4 +35,4 @@ export PROMPTFOO_DISABLE_TELEMETRY=1
 
 mkdir -p output
 echo "Running tech-slide-polish evals with model=$PROMPTFOO_MODEL (judge=$PROMPTFOO_JUDGE_MODEL)..."
-npx --yes promptfoo@latest eval -c promptfooconfig.yaml -o output/latest.json "$@"
+npx --yes promptfoo@latest eval -c promptfooconfig.yaml -j "${PROMPTFOO_CONCURRENCY:-2}" -o output/latest.json "$@"

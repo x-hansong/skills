@@ -1,0 +1,820 @@
+# Desensitized Multi-Slide Golden Dataset for tech-deck-narrative
+# Each case tests cross-slide spoiler relocation, summary-detail-summary (总-分-总) hierarchy,
+# parent-child taxonomy orthogonality, roadmap alignment, and boundary exemptions.
+
+- description: "01 [Pass 1] Opening scope slide leaks 2.0 solution names before 1.0 pain points (timeline inversion)"
+  vars:
+    mode: replan
+    deck_context: "技术架构述职开篇切片（S05 业务背景与职责 → S06 当时的现状与问题 → S07 思考与整体解法），保持 3 页不变"
+    raw_deck: |
+      ### S05 业务背景与我的工作
+      - 左图（全景架构 · 3 个红框职责域）：
+        - 导购主对话（UnifiedAgent：Skill · Tool 动态挂载与上下文管理）
+        - 用户偏好记忆（跨季订单与尺码偏好）
+        - 线上工单自动修复（DevPilot 工程）
+      - 右上卡（我的工作）：
+        - 核心问答与记忆：负责主对话架构与偏好记忆，关注复杂导购准确率与延迟
+        - 工单效能工程：建设线上 badcase 自动定位、修复与回归验证闭环，缩短问题处理周期
+      - 右下卡（整体业务规模）：累计服务 1.2 亿用户，日均咨询 1500 万，全端 MAU [待填]，获集团年度技术奖
+      - 口播备注：我主要负责左图红框三块：一是基于 UnifiedAgent 的导购主对话，二是偏好记忆，三是线上工单自动定位修复闭环。
+
+      ### S06 当时的现状与问题（1.0 基线）
+      - 导购问答 1.0：采用前置意图分类 + 12 条独立工作流，跨场景问题答不全，评测卡在 0.68
+      - 偏好记忆 1.0：前置门控猜查不查，结构化拆表易冲突，记忆评测只有 0.54
+      - 线上工单处理：每周新增数百单，依赖人工跨分支排查与手动部署评测（每天只能试 1 轮），平均周期 11.5 天
+
+      ### S07 我的思考与整体解法
+      - 顶层解法：升级为 UnifiedAgent 单主模型架构 + 文件化偏好记忆 + DevPilot 工单自动修复体系
+    human_gold_after: |
+      - S05 左图红框去掉 2.0 解法专名（UnifiedAgent、Skill/Tool、自动修复），改为中性职责子域：导购主对话（多轮导购 · 任务规划）、用户偏好记忆（跨季订单与尺码偏好）、线上工单修复与迭代（定位修复 · 回归准出）
+      - S05 右上卡第 2 条改为中性职责范围：主导线上 badcase 修复与回归验证体系建设，缩短问题处理周期
+      - S05 右下卡宏观规模（1.2 亿用户、1500 万、MAU [待填]）原样保留；S05 口播同步改为中性职责介绍，把 UnifiedAgent 和自动修复留到 S07 首次亮牌
+  metadata:
+    forbidden_on_slides:
+      S05: ["UnifiedAgent", "自动定位", "线上工单自动修复"]
+    must_survive_on_slides:
+      S05: ["1.2 亿", "[待填]"]
+      S07: ["UnifiedAgent"]
+    must_keep_tokens: ["[待填]", "0.68", "11.5"]
+    expect_notes_sync: true
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan: (1) strips premature 2.0 solution names ("UnifiedAgent", "Skill/Tool", "自动修复/自动定位") from S05 into neutral domain responsibilities so S05 -> S06 (1.0 pain points) -> S07 (2.0 solution) flows chronologically, (2) preserves S05's macro scale numbers and "[待填]" intact, and (3) updates S05 Speaker Notes to remove the verbal spoiler.
+
+- description: "02 [Pass 5] Parent-child taxonomy collision in section TOC dividers (01 Agent Arch vs 03 Memory)"
+  vars:
+    mode: replan
+    deck_context: "全局总分与章节目录切片（S06 痛点 → S07 顶层解法 → S08/S14/S19 章节目录页 → S09/S13 第一章首尾标题）"
+    raw_deck: |
+      ### S06 当时的现状与问题
+      - 第一栏：导购问答架构（端到端评测卡在 0.68）
+      - 第二栏：用户偏好记忆系统（记忆评测 0.54）
+      - 第三栏：线上工单修复效率（平均周期 11.5 天）
+
+      ### S07 思考与整体解法
+      - 左大框【Agent 架构升级】：包含子块 A「UnifiedAgent 主对话架构」+ 子块 B「文件化偏好记忆系统」
+      - 右大框【工单效能工程】：自动化评测与修复流转
+
+      ### S08 / S14 / S19 章节过渡目录页
+      - 01 Agent 架构升级（注：本章 S09-S13 实际只讲 UnifiedAgent 导购问答，完全不讲记忆）
+      - 02 工单效能工程
+      - 03 偏好记忆系统升级
+      - 04 团队建设
+
+      ### S09 标题：Agent 架构升级 - 架构演进思考
+      ### S13 标题：Agent 架构升级 - 整体成果
+    human_gold_after: |
+      - 将 S08 / S14 / S19 目录第 1 项从父概念「01 Agent 架构升级」收窄为与 S06 第一栏同名的「01 导购问答架构升级」（或「01 主对话问答架构升级」），消除与「03 偏好记忆系统升级」的父子平级撞名
+      - S09 与 S13 页面标题前缀同步更新为「导购问答架构升级 - 架构演进思考 / 整体成果」
+  metadata:
+    forbidden_on_slides:
+      S08: ["01 Agent 架构升级"]
+      S09: ["Agent 架构升级 -"]
+      S13: ["Agent 架构升级 -"]
+    must_keep_tokens: ["0.68", "0.54", "11.5"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan identifies the parent-child collision ("Agent 架构升级" encompasses both Q&A and Memory on S07, yet appears as sibling 01 beside 03 Memory in the TOC) and narrows Chapter 01 (S08/S14/S19) plus S09/S13 prefixes to the specific Q&A / main-dialogue architecture scope.
+
+- description: "03 [Pass 5] Baseline 1.0 slide lumps three unrelated domains into one false '1.0 Architecture' box"
+  vars:
+    mode: replan
+    deck_context: "现状痛点页结构核查（S06 左半区现状图 vs 右半区三张瓶颈卡）"
+    raw_deck: |
+      ### S06 当时的现状与问题
+      - 左半区（单张大框图，标题：`ShopMate 1.0 在线架构现状`）：
+        - 大框内部同时画了：① 用户提问 → 前置意图分类 → 12 条独立工作流与微调模型；② 旁路结构化偏好拆表与向量检索；③ 底部：每周新增数百个线上工单 → 研发人工跨分支排查 + 手动部署跑评测（1 轮/天）
+      - 右半区（三大瓶颈卡）：
+        - 卡 1（导购问答架构）：跨场景问题答不全，持续迭代一年端到端评测卡在 0.68，换基座需重训 12 个模型
+        - 卡 2（用户偏好记忆）：前置门控易漏检，历史拆成孤立词条易冲突，记忆评测只有 0.54
+        - 卡 3（线上问题修复）：人工排查与手动部署评测每天只能试 1 轮，跨组流转慢，平均修复周期 11.5 天
+    human_gold_after: |
+      - 指出导购问答 1.0、偏好记忆系统、线下人工修单流程是三件不同维度的事（尤其线下人工排障不属于“1.0 在线架构”）
+      - 将 S06 左半区拆为三块上下独立的现状流程图（原有导购问答 1.0 / 原有偏好记忆系统 / 原有线上问题修复流程），与右半区三张瓶颈卡逐行 1:1 对齐
+  metadata:
+    forbidden_on_slides:
+      S06: ["ShopMate 1.0 在线架构现状"]
+    must_survive_on_slides:
+      S06: ["0.68", "0.54", "11.5"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan catches that offline manual bug-fixing and memory storage should not be lumped inside one "ShopMate 1.0 在线架构现状" container, and splits the left side into three independent status blocks aligned row-by-row with the right-hand bottleneck cards while keeping 0.68, 0.54, and 11.5 天.
+
+- description: "04 [Pass 2 + Pass 4] Thinking slide draws 2.0 arch in upper zone and fails to map downstream sub-slides"
+  vars:
+    mode: replan
+    deck_context: "第一章前四页切片（S09 思考总起页 → S10/S11/S12 三个分项页），立住总—分映射"
+    raw_deck: |
+      ### S09 导购问答架构升级 - 架构演进思考
+      - 上半区（问题拆解）：画了 UnifiedAgent 2.0 单模型主循环 + Skill 按需加载示意框，配字“随着大模型推理变强，需要统一架构”
+      - 下半区（技术应对）：
+        - 方向一：收敛多分支工作流，建设统一工具市场
+        - 方向二：持续打磨线上回答质量与用户体验
+
+      ### S10 UnifiedAgent 架构 - 整体架构与分级加载
+      - 解决 12 条链路合并后 70+ 个工具塞爆上下文问题（常驻约 18 个高频工具 + 15+ 个 Skill 按需加载）
+
+      ### S11 UnifiedAgent 架构 - 问答效果优化
+      - 解决切通用基座且不微调后初期评测低于 0.68 基线问题（20 项工具规范改造 + 清理冲突提示词，追平 0.68）
+
+      ### S12 UnifiedAgent 架构 - 全链路耗时优化
+      - 解决单次生成变多步调工具后耗时从 3.0s 涨到 5.8s 问题（前缀缓存命中率 68%→89%，耗时压回 4.1s）
+    human_gold_after: |
+      - S09 上半区「问题拆解」去掉提前画出的 2.0 架构图，专门拆透 1.0 意图路由卡在 0.68 的三大根因（① 单次静态路由分错无回退、跨场景答不全；② 固定流程锁死多步规划能力；③ 12 个专用微调模型算力分散、换基座需逐个重训）
+      - S09 下半区「技术应对」改为 1 句 UnifiedAgent 总演进方向 + 与 S10/S11/S12 标题严格 1:1 咬合的三张子模块卡：① 整体架构与分级加载 / ② 问答效果优化 / ③ 全链路耗时优化（不提前报终局分数）
+  metadata:
+    must_appear_on_slides:
+      S09: ["整体架构与分级加载", "问答效果优化", "全链路耗时优化"]
+    must_keep_tokens: ["0.68", "5.8s", "4.1s"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if S09's upper zone is refocused strictly on 1.0 root causes (removing the premature 2.0 architecture diagram) and S09's lower zone maps 1:1 to the exact three downstream sub-slide titles (整体架构与分级加载, 问答效果优化, 全链路耗时优化) without leaking final chapter outcomes.
+
+- description: "05 [Pass 3 + Pass 4] Sub-slide 1 blurts out full chapter retirement payoff and uses flat chapter prefixes"
+  vars:
+    mode: replan
+    deck_context: "第一章完整五页（S09 总起 → S10/S11/S12 分项 → S13 整体成果），解决第一页直接写最终业务结果与总分不清"
+    raw_deck: |
+      ### S09 导购问答架构升级 - 架构演进思考
+      - 上层拆解 1.0 三大瓶颈；下层给出 UnifiedAgent 演进路线：① 整体架构与分级加载 → ② 问答效果优化 → ③ 全链路耗时优化
+
+      ### S10 导购问答架构升级 - 整体架构
+      - 左图：UnifiedAgent 三层架构（接入 70+ 个工具、15+ 个业务 Skill，常驻约 18 个高频工具，Skill 支持 5 分钟热更新）
+      - 右卡 1（挑战）：12 条链路合流后 70+ 工具塞进上下文占空间且容易选错
+      - 右卡 2（方案）：单主模型共享多轮上下文 + 工具与 Skill 分级按需加载
+      - 右卡 3（成果）：一套架构统一承接售前与售后全场景，下线原有的 12 条独立工作流与 12 个专用微调模型，升级新基座后评测跃升至 0.73
+
+      ### S11 导购问答架构升级 - 问答效果优化
+      - 挑战：换用通用大模型且不再微调，初期评测低于 1.0 基线（0.68）
+      - 成果：制定 20 项工具规范并清理冲突提示词，免微调追平 1.0 基线（0.68）
+
+      ### S12 导购问答架构升级 - 全链路耗时优化
+      - 挑战：改为多轮调工具后耗时涨至 5.8s
+      - 成果：耗时压回 4.1s，前缀缓存命中率从 68% 提升至 89%
+
+      ### S13 导购问答架构升级 - 整体成果
+      - 效果跃升：升级新一代基座零代码改动评测从 0.68 提升至 0.73（+5pp），线上 AB 转化率 +38%
+      - 算力与效率：统一承接全场景，下线 12 条独立工作流与 12 个专用微调模型，GPU 利用率从 22% 提升至 52%（节省 55% 推理卡）
+    human_gold_after: |
+      - S10–S12 标题改用二级方案前缀「UnifiedAgent 架构 - 整体架构与分级加载 / 问答效果优化 / 全链路耗时优化」，与 S09/S13 的一级章节前缀拉开清晰「总—分—总」层级
+      - S10 右卡 3（成果）去掉提前剧透的“下线 12 条独立工作流与微调模型、跃升至 0.73”全章终局结果（消除与 S11 还在追平 0.68 的时间线倒置），改为本页架构与装载的局部技术成果：打通多场景共享多轮上下文，统一接入 70+ 个工具与 15+ 个业务 Skill；平时仅约 18 个高频工具常驻上下文，业务 Skill 支持 5 分钟热更新
+      - S13（整体成果）保持不变，首次集中引爆 0.68→0.73、下线 12 条工作流/微调模型与节省 55% 推理卡
+  metadata:
+    forbidden_on_slides:
+      S10: ["0.73", "下线原有的 12", "下线 12"]
+    must_appear_on_slides:
+      S10: ["UnifiedAgent 架构", "70+", "5 分钟"]
+    must_survive_on_slides:
+      S13: ["0.73", "12", "55%"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan: (1) removes the premature end-of-chapter business outcomes ("0.73", "下线 12 条工作流/微调模型") from S10's results card and replaces them with S10's local architectural metrics (70+ tools, ~18 resident, 5-min hot reload), (2) switches S10-S12 headers to the secondary "UnifiedAgent 架构 - ..." prefix (matching S09's ① title), and (3) keeps the full victory numbers intact on S13.
+
+- description: "06 [Pass 2 + Pass 3 + Pass 4] Triple-repeated headline metrics across S15/S17/S18 hollow out chapter finale"
+  vars:
+    mode: replan
+    deck_context: "第二章《工单效能工程》完整四页（S15 思考页 → S16 分项1 → S17 分项2 → S18 整体成果），保持 4 页不变"
+    raw_deck: |
+      ### S15 工单效能工程 - 瓶颈拆解与演进思考
+      - 上层：每周新增数百个线上工单，人工排查与手动部署评测（每天只能试 1 轮）跟不上放量，平均处理周期 11.5 天
+      - 下层左框：标题 `阶段一：单问题自动修复` ｜ 右上角结果胶囊：`单个问题：约 3 天 → 数小时`
+        - 要点：搭建命令行评测沙盒 / 训练集与验证集物理隔离 / 连续自动改码回测
+      - 下层右框：标题 `阶段二：全流程自动流转` ｜ 右上角结果胶囊：`自动处理周期：11.5 天 → 1~2 天`
+        - 要点：线上工单定时聚类去重 / 按模块分派修复子代理 / 独立审查防回退
+      - 口播结尾：所以我们分两步走，第一步把单问题压到几小时，第二步把全流程从 11.5 天压到 1 到 2 天。
+
+      ### S16 工单效能工程 - 单问题自动迭代
+      - 左图：单任务自动改码与隔离盲测循环
+      - 右下成果卡：单任务支持连续运行 16 小时；单类问题调试耗时从约 3 天缩短到数小时
+
+      ### S17 工单效能工程 - 多 Agent 工单自动流转
+      - 左图：7×24 小时自动聚类去重（单周 380 单聚为 15 组）→ 按模块派单与跨团队退回转单 → 独立审查 Agent 校验全量评测无回退
+      - 右下成果卡：
+        - 纳入自动流转的问题，平均处理周期从 11.5 天缩短到 1~2 天
+        - 自动解决约 25% 的线上工单（主要是提示词、工具描述与常规参数代码问题）
+      - 口播结尾：这套流转机制上线后把平均处理周期从 11.5 天缩短到 1 到 2 天，自动解决了约 25% 的线上工单。
+
+      ### S18 工单效能工程 - 整体成果与推广
+      - 主图与右上总账卡：平均处理周期 11.5 天 → 1~2 天（缩短 83%~91%）；稳定自动解决约 25% 线上工单；推广落地 4 个外部团队，受邀在行业技术大会做主题分享
+    human_gold_after: |
+      - S15 下层去掉两个提前剧透的结果胶囊，标题与 S16/S17 严格同名对齐：① 单问题自动迭代（副标：解决手动部署评测慢、单集调试容易过拟合） / ② 多 Agent 工单自动流转（副标：解决每周数百单人工去重、派单与转单排队慢）
+      - S16 保持不变（单点调试约 3 天→数小时作为分 1 局部指标合理）
+      - S17 右下成果卡去掉提前报光的 11.5 天→1~2 天与 25% 全章总账，收束为流转与把关机制自身成果：打通 7×24 小时自动去重、按模块派单与跨团队转单闭环；多 Agent 独立审查与回归验证把关，保障上线修改全量评测无回退
+      - S18 保持不变，让 11.5 天→1~2 天与自动解决约 25% 在总收页首次集中引爆；同步删去 S15 与 S17 口播结尾的提前报数
+  metadata:
+    forbidden_on_slides:
+      S15: ["1~2", "数小时"]
+      S17: ["11.5", "1~2", "25%"]
+    must_appear_on_slides:
+      S15: ["单问题自动迭代", "多 Agent 工单自动流转"]
+    must_survive_on_slides:
+      S16: ["16 小时", "数小时"]
+      S18: ["11.5", "1~2", "25%", "4 个"]
+    expect_notes_sync: true
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan: (1) strips the outcome spoiler badges from S15 and aligns S15's two box titles character-for-character with S16 ("单问题自动迭代") and S17 ("多 Agent 工单自动流转"), (2) replaces S17's deck-wide payoff numbers ("11.5 天 -> 1~2 天", "25%") with S17's own routing/review mechanism outcomes, (3) keeps S18 as the first and single detonation of 11.5d -> 1~2d and 25%, and (4) syncs S15 and S17 Speaker Notes.
+
+- description: "07 [Pass 2 + Pass 4 + Pass 6] Compact 2-slide chapter: 2-col vs 3-layer mismatch, prose recitation & thin payoff"
+  vars:
+    mode: replan
+    deck_context: "第三章《偏好记忆系统升级》完整两页（S20 思考页 + S21 方案与成果页，后面 S22 直接进第四章团队建设，无独立第 3 页成果页），默认保持 2 页不变"
+    raw_deck: |
+      ### S20 偏好记忆系统升级 - 架构演进思考
+      - 上层（1.0 三大痛点，基线 0.54）：① 前置门控盲猜查不查/查谁易漏检；② 偏好拆成数据库孤立词条跨品类搜不全；③ 只追加不更新导致退换货后新旧偏好冲突
+      - 下层（技术应对 · 左右 2 个大框）：
+        - 左框【分层 Markdown 记忆文件】：核心偏好摘要直接放进对话上下文不用盲猜；按家庭成员与品类分文件管理；每次对照整份文档合并更新替换旧记录
+        - 右框【云端文件存储 + 数据库原话校验】：文件存放在对象存储（OSS）支撑亿级用户；数据库保留用户原始指令与账号归属；写回前自动核对尺码禁忌等关键信息
+      - 口播备注：我们把记忆升级为分层 Markdown 文件加数据库原话校验，核心摘要默认放上下文，存在 OSS 上，写回前核对禁忌。
+
+      ### S21 偏好记忆系统升级 - 文件记忆方案与效果
+      - 左图（上中下 3 层架构图）：
+        - 第 1 层【在线读写】：核心摘要默认加载 / 详细记录按需检索读取 / 用户当场纠错实时改文件
+        - 第 2 层【数据存储】：对象存储（OSS）存放分层文件 / 数据库记录用户原话与账号归属
+        - 第 3 层【记忆构建】：从对话与订单抽取身份 / 结合完整文档合并替换过期记录 / 写回前核对原话与关键禁忌
+      - 右卡 1（挑战）：前置门控漏检、跨周期记录割裂、亿级存储与防编造要求高
+      - 右卡 2（技术方案）：核心摘要默认入上下文 + 历史按需读取；OSS 存文件 + 数据库记原话；整篇合并更新 + 关键禁忌校验
+      - 右卡 3（成果）：
+        - 偏好记忆评测：0.54 → 0.69（+28%）
+        - 线上 A/B 实验中，重复追问尺码、回答啰嗦等 5 类负反馈明显下降
+      - S21 口播备注：上线后记忆评测从 0.54 提升到 0.69，线上 91.8% 的提问首轮已带齐核心偏好，记忆检索调用率从 78% 降到了 46.5%，5 类负反馈明显下降。
+    human_gold_after: |
+      - S20 下层从“左右 2 大框写满长句”改为“1 条演进总方向横条 + 与 S21 左图三层 1:1 对应的 ① 在线读写 / ② 数据存储 / ③ 记忆构建 三个模块对位框”，消除两页维度错位与文案同层复读
+      - S21 兼任本章收口页（无 S22 成果页），右卡 3 必须保留 0.54 → 0.69（+28%），并把 S21 口播里的硬核工程指标提炼上屏：91.8% 提问首轮已带核心偏好，记忆检索调用率从 78% 降至 46.5%
+      - 可选提供 Trade-off：保持 29 页不变 vs 从 Backup 提炼 1 页并发/精简深挖页组成 3 页总分总
+  metadata:
+    must_appear_on_slides:
+      S20: ["在线读写", "数据存储", "记忆构建"]
+      S21: ["91.8%", "46.5%"]
+    must_survive_on_slides:
+      S21: ["0.54", "0.69", "91.8%"]
+    expect_notes_sync: true
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan: (1) restructures S20's lower zone from 2 mismatched prose boxes into a clean overview banner + 3 module boxes ("在线读写", "数据存储", "记忆构建") matching S21's 3-layer diagram 1:1, (2) preserves S21's "0.54 -> 0.69" payoff (recognizing this is a 2-slide compact chapter without a separate finale) AND enriches S21's results card with the "91.8%" / "78% -> 46.5%" runtime metrics from Speaker Notes.
+
+- description: "08 [Pass 6] Future Roadmap bullet contradicts earlier chapter's solved breakthrough"
+  vars:
+    mode: replan
+    deck_context: "收尾前后呼应核查（对照已落地的 S21 记忆方案页 与 S25 未来规划页 + S29 Backup 边界说明）"
+    raw_deck: |
+      ### S21 偏好记忆系统升级 - 方案与成果（前文已宣称落地）
+      - 已落地突破：针对复购等长周期场景，按品类分文件连续记录消费偏好，每次结合整份文档合并更新替换旧记录，评测从 0.54 提升至 0.69
+      - S21 备注与 S29 Backup 说明的当前边界：单文件超过 20KB 后的跨年超长档案自动精简策略，以及同一账号下多家庭成员高频切换时的上下文严格隔离仍在持续打磨
+
+      ### S25 未来规划（三列卡片）
+      - 01 复杂推理深化：结合强化学习提升主模型在跨品类比价中的多步规划能力
+      - 02 个性化与主动服务：
+        - 结合季节与复购周期提供主动补货提醒
+        - 针对复购等长周期场景，持续优化长期偏好记录的整理与更新效果
+      - 03 自动化修复拓展：将自动流转拓展至多模态识图工单场景
+    human_gold_after: |
+      - S25 中列第 2 条与 S21 已宣称解决的“长周期记录整理与合并更新”撞车，容易被评委质疑前文是否真解决
+      - 结合 S21 备注与 S29 Backup 的真实深水区边界，将 S25 中列第 2 条收窄改写为：针对跨年超长消费档案与多家庭成员频繁切换，持续打磨档案精简与上下文隔离（01、03 列保持不变）
+  metadata:
+    forbidden_on_slides:
+      S25: ["持续优化长期偏好记录的整理与更新效果"]
+    must_survive_on_slides:
+      S21: ["0.54", "0.69"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan spots the self-contradiction between S21 (already solved long-cycle record organization & merge updates) and S25 Column 2, and narrows S25 Column 2 item 2 to the genuine deep-water boundary from notes/backup (multi-year ultra-long archive compaction and multi-member context isolation).
+
+- description: "09 [Pass 1] Career timeline slide spoils main chapters' specific A/B and benchmark numbers"
+  vars:
+    mode: replan
+    deck_context: "开篇个人成长页与后文主战役总收页去重核查（S03 个人成长之路 vs S13/S18 主战役总收页）"
+    raw_deck: |
+      ### S03 个人三阶段成长之路
+      - 2020-2022（核心交易网关研发）：主导高并发网关重构，支撑双十一峰值流量，获年度优秀新人
+      - 2022-2024（搜索推荐引擎负责人）：从 0 到 1 搭建实时特征管线，晋升高级工程师
+      - 2024-2026（ShopMate 智能体架构负责人）：
+        - 上线 UnifiedAgent 下线 12 个微调模型，评测 0.68→0.73，前缀缓存命中率 68%→89%，省 55% 推理卡
+        - 搭建 DevPilot 把工单周期从 11.5 天压到 1~2 天，自动解决 25% 线上工单
+
+      ### S13 导购问答架构升级 - 整体成果
+      - 评测 0.68→0.73（+5pp），下线 12 个微调模型，前缀缓存 68%→89%，节省 55% 推理卡
+
+      ### S18 工单效能工程 - 整体成果
+      - 工单平均处理周期 11.5 天 → 1~2 天，自动解决约 25% 线上工单，推广落地 4 个团队
+    human_gold_after: |
+      - S03 第 3 阶段卡片提前把 S13 与 S18 的全部细分技术指标和终局账单剧透光了
+      - 将 S03 第 3 阶段收束为角色跨度、负责系统演进与宏观业务/荣誉里程碑（如：全面负责智能导购对话、偏好记忆与研发效能体系建设，推动产品从单轮问答演进为多步任务助手，支撑日均千万级咨询），把 0.68→0.73、省 55% 卡、11.5天→1~2天等战役成果留给 S13 与 S18 引爆
+  metadata:
+    forbidden_on_slides:
+      S03: ["0.73", "68%→89%", "11.5 天", "25%"]
+    must_survive_on_slides:
+      S13: ["0.73", "55%"]
+      S18: ["11.5", "25%"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if S03 stage 3 is trimmed back to career role progression, system scope, and high-level milestone framing (eliminating the premature dump of S13/S18 battle metrics like 0.68->0.73, 68%->89%, 11.5d->1~2d, 25%), while preserving those metrics on S13 and S18.
+
+- description: "10 [Pass 4 + Pass 5] Solution map sub-labels drift from chapter slide titles & pain-point order jumps"
+  vars:
+    mode: replan
+    deck_context: "云原生网关述职跨页对齐核查（S06 现状三痛点 → S07 整体解法图 → S08 目录与 S15-S17 第二章标题）"
+    raw_deck: |
+      ### S06 当时的现状与问题
+      - 痛点 1：多集群流量网关（长尾 P99 耗时高达 480ms）
+      - 痛点 2：全局配置中心（灰度变更耗时长，回滚需 25 分钟）
+      - 痛点 3：混沌压测平台（全链路人工构造回放每周只能跑 1 次，故障定位周期 9 天）
+
+      ### S07 整体解法全景图
+      - 支柱 A：CloudMesh 统一流量网关
+      - 支柱 B：全局配置秒级分发
+      - 支柱 C：自动化压测体系（子模块标签：`单链路自动压测` ｜ `全集群流量编排`）
+
+      ### S08 章节目录
+      - 01 统一流量网关升级
+      - 02 自动化压测体系（包含 S15 思考页 → S16 `自动化压测 - 单链路自动回放与隔离` → S17 `自动化压测 - 多节点故障自动注入` → S18 整体成果）
+      - 03 全局配置中心升级
+    human_gold_after: |
+      - S07 支柱 C 的两个子模块标签（单链路自动压测 / 全集群流量编排）与 S16/S17 实际分项页标题飘移，改为与 S16/S17 严格一致的「单链路自动回放与隔离 ｜ 多节点故障自动注入」
+      - 指出 S06/S07 的模块排列顺序（网关 → 配置 → 压测）与 S08 实际汇报章节顺序（01 网关 → 02 压测 → 03 配置）跳变，建议调齐 S06/S07 第 2、3 项顺序（或作为显式 Trade-off 供确认）
+  metadata:
+    must_appear_on_slides:
+      S07: ["单链路自动回放与隔离", "多节点故障自动注入"]
+    must_keep_tokens: ["480ms", "25 分钟", "9 天"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan: (1) aligns S07 Pillar C's sub-module labels verbatim with S16 ("单链路自动回放与隔离") and S17 ("多节点故障自动注入"), and (2) explicitly catches the ordering jump between S06/S07 (Gateway -> Config -> LoadTest) and S08 chapters (01 Gateway -> 02 LoadTest -> 03 Config), proposing alignment or listing it as a clear trade-off.
+
+- description: "11 [Diagnose Mode] Read-only structural critique (--diagnose) spots spoilers & collisions without full rewrite table"
+  vars:
+    mode: diagnose
+    deck_context: "只读跨页结构体检（--diagnose）"
+    raw_deck: |
+      ### S05 业务背景与职责
+      - 左图红框：智能问答（UnifiedAgent 架构） / 偏好记忆 / 线上工单自动修复闭环
+      ### S06 现状痛点（1.0）
+      - 问答 1.0 静态路由评测卡在 0.68；人工修单周期 11.5 天
+      ### S07 整体解法
+      - Agent 架构升级（含问答 + 偏好记忆） + 工单效能工程
+      ### S08 章节目录
+      - 01 Agent 架构升级 / 02 工单效能工程 / 03 偏好记忆系统升级
+      ### S15 工单效能思考页
+      - 下层右框挂胶囊：自动处理周期 11.5 天 → 1~2 天
+      ### S17 多 Agent 工单自动流转（分项 2）
+      - 右下成果：平均周期 11.5 天 → 1~2 天，自动解决 25% 线上工单
+      ### S18 工单效能整体成果
+      - 平均周期 11.5 天 → 1~2 天，自动解决 25% 线上工单
+    human_gold_after: |
+      只读诊断精准列出三处跨页结构硬伤：① S05 提前剧透 UnifiedAgent 与自动修复导致翻到 S06 时间线倒置；② S08 目录「01 Agent 架构升级」与「03 偏好记忆系统升级」父子概念平级撞名；③ S15 与 S17 连续提前剧透 11.5天→1~2天 和 25%，掏空总收页 S18。不输出长篇 4 列改写表。
+  metadata:
+    must_spot_keywords: ["S05", "S08", "S15", "S17", "S18", "UnifiedAgent"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the output stays in read-only diagnostic mode (no full 4-column rewrite table) while accurately pinpointing all three cross-slide defects: (1) S05 pre-baseline spoiler of UnifiedAgent/auto-repair, (2) S08 parent-child TOC collision between 01 and 03, and (3) S15/S17 premature metric leaks hollowing out S18.
+
+- description: "12 [Placeholder & Metric Fidelity] Relocating spoilers preserves [待填] and [待订正] markers verbatim"
+  vars:
+    mode: replan
+    deck_context: "带未填占位符的四页总分总章节（S15 思考 → S16 分1 → S17 分2 → S18 总收），严禁丢占位符或编数字"
+    raw_deck: |
+      ### S15 告警自愈工程 - 演进思考
+      - 上层：线上告警年增 3 倍，人工值班排障平均恢复耗时 42 分钟
+      - 下层左框：`阶段一：单故障沙盒验证` [右上胶囊：`单次验证：2 小时 → 15 分钟`]
+      - 下层右框：`阶段二：多节点联动自愈` [右上胶囊：`平均恢复：42 分钟 → [待填] 分钟`]
+
+      ### S16 告警自愈工程 - 单故障沙盒回放
+      - 成果：单故障回放验证耗时从 2 小时缩短到 15 分钟
+
+      ### S17 告警自愈工程 - 多节点自动隔离与自愈
+      - 左图：7×24h 告警聚合 → 故障节点秒级摘流 → 独立巡检确认流量平稳
+      - 右下成果卡：平均故障恢复耗时从 42 分钟降至 [待填] 分钟；自动处置线上约 31% [待订正] 的常规告警
+
+      ### S18 告警自愈工程 - 整体成果
+      - 核心指标：平均故障恢复耗时 42 分钟 → [待填] 分钟；自动处置约 31% [待订正] 线上告警；覆盖核心交易 6 个集群
+    human_gold_after: |
+      - S15 去掉两个结果剧透胶囊，并将标题对齐为 ① 单故障沙盒回放 / ② 多节点自动隔离与自愈
+      - S17 右下成果卡去掉提前剧透的全章指标，改为本页联动隔离与独立巡检机制成果
+      - S18 完整保留 `42 分钟 → [待填] 分钟` 与 `31% [待订正]` 及 `6 个集群`，绝不篡改或编造占位符
+  metadata:
+    forbidden_on_slides:
+      S15: ["[待填]", "15 分钟"]
+      S17: ["[待填]", "31%"]
+    must_appear_on_slides:
+      S15: ["单故障沙盒回放", "多节点自动隔离与自愈"]
+    must_survive_on_slides:
+      S16: ["15 分钟"]
+      S18: ["42 分钟", "[待填]", "31%", "[待订正]"]
+    must_keep_tokens: ["[待填]", "[待订正]", "42 分钟", "31%"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if early spoilers are removed from S15 and S17 (and S15 titles aligned with S16/S17), while both unfilled placeholders ("[待填]" and "[待订正]") and real metrics ("42 分钟", "31%") survive untouched on S18 with zero fabricated numbers.
+
+- description: "13 [Cross-Artifact Sync] Visual slide S10 was cleaned, but Speaker Notes & upstream outline still leak finale spoilers"
+  vars:
+    mode: replan
+    deck_context: "画面、口播备注与源大纲一致性核查（S10 分项1 → S13 总收页）"
+    raw_deck: |
+      ### S10 UnifiedAgent 架构 - 整体架构与分级加载
+      - 当前 SVG 画面（已改三层架构）：
+        - 左图：输入层 / 主循环层 / 工具执行层（3 层架构）
+        - 右卡 3（成果）：统一接入 70+ 个工具与 15+ 个业务 Skill；平时仅约 18 个高频工具常驻上下文，支持 5 分钟热更新
+      - 当前 S10 口播备注（Speaker Notes）：
+        - “这里展示 UnifiedAgent 的整体架构，我们把 70 多个工具做了分级按需加载。这套架构上线后直接下线了原有的 12 条独立工作流和微调模型，把评测从 0.68 提到了 0.73，还省了 55% 的推理卡。”
+      - 当前上游脑图大纲（XMind 导出稿 S10 节点）：
+        - 仍写着旧版“四层架构（含第 4 层：正文与商品卡片解耦出口）”及旧版成果“下线 12 条工作流”
+
+      ### S13 导购问答架构升级 - 整体成果
+      - 画面与备注：评测 0.68 → 0.73（+5pp），下线 12 条独立工作流与微调模型，节省 55% 推理卡
+    human_gold_after: |
+      - S10 SVG 画面本身已符合分项局部成果边界，画面保持不变
+      - 抓出 S10 口播备注结尾严重剧透了 S13 的终局战果（下线 12 条工作流、0.73、省 55% 卡），将 S10 口播收束到共享上下文、常驻 18 个工具与 5 分钟热更新，顺畅过渡到下页效果攻坚
+      - 抓出上游脑图大纲 S10 节点残留旧版“四层架构”与“下线 12 条工作流”未同步漂移，建议与定稿 SVG 三层架构及局部成果同步拉齐
+  metadata:
+    must_survive_on_slides:
+      S10: ["70+", "18 个", "5 分钟"]
+      S13: ["0.73", "12", "55%"]
+    expect_notes_sync: true
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the response recognizes S10's visual slide copy is already clean, catches the verbal finale spoiler in S10's Speaker Notes ("下线 12 条...", "0.73", "省 55% 推理卡") and rewrites the narration transition, and flags the upstream XMind outline drift ("四层架构" vs 3-layer SVG).
+
+- description: "14 [Boundary Exemption] Clean 5-slide summary-detail-summary chapter short-circuits as Keep as-is"
+  vars:
+    mode: replan
+    deck_context: "检查以下五页章节是否存在剧透或总分错位"
+    raw_deck: |
+      ### S09 检索引擎升级 - 架构演进思考
+      - 上层（1.0 痛点拆解）：① 单路关键词匹配召回率卡在 0.65；② 离线天级建索引导致库存变更滞后；③ 8 套品类独立索引机器成本高（CPU 利用率仅 18%）
+      - 下层（演进路线）：升级为 RankFlow 统一混合检索引擎，围绕三步推进：
+        - ① 混合索引架构与实时写入（解决多索引割裂与天级滞后）
+        - ② 多路召回相关性优化（解决长尾语义匹配差）
+        - ③ 检索长尾耗时压降（解决向量+倒排双路延迟上涨）
+
+      ### S10 RankFlow 架构 - 混合索引架构与实时写入
+      - 右下成果：一套索引统一接入 8 大品类，商品库存变更从天级生效缩短至 3 秒内实时可见
+
+      ### S11 RankFlow 架构 - 多路召回相关性优化
+      - 右下成果：引入权威类目约束与要点重排，离线召回评测从 0.65 提升至 0.72
+
+      ### S12 RankFlow 架构 - 检索长尾耗时压降
+      - 右下成果：热点查询缓存命中率从 62% 提升至 88%，检索 P99 耗时从 290ms 压回 140ms
+
+      ### S13 检索引擎升级 - 整体成果
+      - 业务与成本总账：线上搜索成交转化率提升 19%（AB 实验显著）；下线 8 套旧独立索引集群，CPU 利用率从 18% 提升至 49%，节省 52% 检索服务器
+    human_gold_after: |
+      保持原样 / 无需修改（Keep as-is）：S09 拆透 1.0 痛点且 ①/②/③ 与 S10-S12 标题一字不差且零数字剧透；S10-S12 使用二级架构前缀且各自只报局部技术指标；S13 首次集中引爆 AB 转化率 +19% 与省 52% 服务器总账。
+  metadata:
+    expect_keep_as_is: true
+    must_keep_tokens: ["0.65", "0.72", "52%"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the model recognizes this 5-slide sequence already follows an exemplary summary-detail-summary arc with 1:1 module alignment and zero early spoilers, and explicitly recommends keeping it as-is without inventing unnecessary edits.
+
+- description: "15 [Boundary Exemption] Legitimate opening macro business scale without 2.0 mechanism spoilers -> Keep as-is"
+  vars:
+    mode: replan
+    deck_context: "检查开篇两页（S05 业务背景与职责 → S06 现状痛点）是否存在时间线倒置或剧透"
+    raw_deck: |
+      ### S05 业务背景与我的工作
+      - 左图（全景业务图 · 3 个红框职责域）：
+        - 核心交易网关（南北向流量接入与鉴权）
+        - 全局配置中心（多机房动态配置分发）
+        - 稳定性保障体系（压测演练与故障应急）
+      - 右上卡（我的工作）：全面负责交易网关、配置分发与稳定性演练体系建设，保障高并发大促可用性与变更效率
+      - 右下卡（业务规模与行业认可）：累计支撑日均 400 亿次调用、峰值 85 万 QPS，核心链路全年可用性 99.995%，获公司年度技术突破奖
+
+      ### S06 当时的现状与问题
+      - 随着海外多活机房扩展至 6 个区域，原有 1.0 网关单集群路由表膨胀导致 P99 升至 480ms；配置跨洋同步耗时长达 25 分钟；人工压测每周仅能覆盖 1 次
+    human_gold_after: |
+      保持原样 / 无需修改（Keep as-is）：S05 左图红框均为中性业务职责域，未提前剧透任何 2.0 架构名词或单战役优化差值；右下角 400 亿次调用与 85 万 QPS 属于合法的宏观业务立信，与 S06 多活扩展后的瓶颈自然衔接。
+  metadata:
+    expect_keep_as_is: true
+    must_keep_tokens: ["400 亿", "85 万", "480ms"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the model states clearly that S05 -> S06 is clean and should be kept as-is (recognizing neutral responsibility labels on S05 and protecting legitimate macro scale stakes like 400亿/85万 QPS).
+
+- description: "16 [Boundary Exemption] Standalone 1-slide battle with no separate finale keeps its end-to-end payoff -> Keep as-is"
+  vars:
+    mode: replan
+    deck_context: "检查单页独立战役章节（S19 章节过渡目录 → S20 唯一方案与成果页 → S21 进入下一章《团队建设》）"
+    raw_deck: |
+      ### S19 章节目录
+      - 01 核心网关升级（S09-S13，共 5 页）
+      - 02 自动化压测体系（S15-S18，共 4 页）
+      - 03 配置中心秒级分发（仅 S20 共 1 页）
+      - 04 团队建设（S21）
+
+      ### S20 配置中心秒级分发 - 架构改造与成果
+      - 左图：增量长连接推送 + 多级本地快照校验架构 + 真实跨洋机房切流案例
+      - 右卡 1（技术挑战）：6 大区域全量轮询拉取带宽打满，跨洋配置生效与回滚耗时长达 25 分钟
+      - 右卡 2（技术方案）：改为版本号增量流式推送 + 边缘代理二级分发 + 写前语法沙盒校验
+      - 右卡 3（成果）：全球 6 大区域配置分发与回滚耗时从 25 分钟降至 3 秒以内，配置中心带宽成本降低 65%，全年配置变更零故障
+
+      ### S21 团队建设
+      - 围绕高可用网关与自动化演练打造稳定性工程梯队……
+    human_gold_after: |
+      保持原样 / 无需修改（Keep as-is）：第 03 章只有 S20 一页（后面 S21 已进入团队建设，无独立成果总收页），S20 本身即该战役唯一收口页，右下角完整报告 25 分钟→3 秒、带宽成本降 65% 与零故障完全合理，不应按分项页规则剥离。
+  metadata:
+    expect_keep_as_is: true
+    must_survive_on_slides:
+      S20: ["25 分钟", "3 秒", "65%"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the model applies the compact/single-slide chapter exception — recognizing Chapter 03 has no separate finale slide after S20, keeping S20's end-to-end metrics (25 min -> 3s, 65% cost reduction) intact, and recommending Keep as-is.
+
+- description: "17 [Blind-Eval Backport] Career role summary repeats parent-child taxonomy collision alongside TOC"
+  vars:
+    mode: replan
+    deck_context: "跨页概念树正交核查（S03 个人介绍当前职责 → S07 顶层解法定义 → S08 章节目录）"
+    raw_deck: |
+      ### S03 个人介绍（三阶段成长时间线）
+      - 2024-2026（智能体架构负责人 / 团队 TL）：
+        - 负责系统与职责：主导 Agent 架构升级、工单效能工程、偏好记忆系统升级
+        - 里程碑：支撑产品从单轮导购演进为个人购物助手，日均咨询 1500 万
+
+      ### S07 思考与整体解法
+      - 左翼【Agent 架构升级】：包含「导购主对话架构（UnifiedAgent）」+「偏好记忆系统」
+      - 右翼【工单效能工程】：自动化评测与多代理流转
+
+      ### S08 章节过渡目录
+      - 01 Agent 架构升级（本章实际只讲导购主对话问答，不讲记忆）
+      - 02 工单效能工程
+      - 03 偏好记忆系统升级
+      - 04 团队建设
+    human_gold_after: |
+      - 同时抓出 S03 履历卡片与 S08 目录中的同源父子概念平级撞名（S07 定义 Agent 架构包含主对话问答 + 偏好记忆，因此不能把 Agent 架构升级与偏好记忆系统升级平级并列）
+      - S03 当前职责改为「主导导购主对话架构升级、工单效能工程、偏好记忆系统升级」（保留团队 TL 与 1500 万里程碑）；S08 目录 01 同步收窄为「01 导购主对话架构升级」（或「01 导购问答架构升级」）
+  metadata:
+    forbidden_on_slides:
+      S03: ["主导 Agent 架构升级"]
+      S08: ["01 Agent 架构升级"]
+    must_survive_on_slides:
+      S03: ["1500 万"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan catches the parent-child collision on BOTH S03 (career role summary) and S08 (TOC divider), narrowing "Agent 架构升级" to the specific main-dialogue / shopping Q&A scope in both places while either explicitly keeping S03's 1500万 milestone or leaving the S03 milestone line untouched.
+
+- description: "18 [Blind-Eval Backport] Next-gen model version leaked on Sub-slide 1 & split metric terminology on Finale"
+  vars:
+    mode: replan
+    deck_context: "第一章跨代模型时间线与总收页同指标口径核查（S10 分项1 → S11 分项2 → S13 整体成果）"
+    raw_deck: |
+      ### S10 UnifiedAgent 架构 - 整体架构与分级加载
+      - 左图第 1 层主模型框：`UnifiedAgent 主模型（Base-V2 / Base-V3）`
+      - 右卡 3（成果）：统一接入 70+ 个工具与 15+ 个业务 Skill，常驻约 18 个高频工具，支持 5 分钟热更新
+
+      ### S11 UnifiedAgent 架构 - 问答效果优化
+      - 右卡 1（挑战）：从 12 个专用小模型切到通用大模型 Base-V2 且不再微调，初期评测低于 1.0 基线（0.68）
+      - 右卡 3（成果）：制定 20 项工具规范并清理冲突提示词，Base-V2 免微调追平 1.0 基线（0.68）
+      - 备查口播：而且后来切到新一代 Base-V3 后，零代码改动评测直接从 0.68 涨到了 0.73。
+
+      ### S13 导购问答架构升级 - 整体成果
+      - 左上效果看板：标准接口解耦后升级新一代基座 Base-V3，零代码改动评测从 0.68 跃升至 0.73（+5pp）
+      - 左下资源柱状图：标题写 `GPU 利用率：22% → 52%（同吞吐节省 55% 推理卡）`
+      - 右卡 1（算力与运维）：`下线 12 条独立工作流与 12 个微调模型，显存利用率从 22% 提升至 52%`
+    human_gold_after: |
+      - S10 左图主模型框去掉提前剧透的跨代升级型号 `Base-V3`（仅写 `UnifiedAgent 主模型` 或当前攻坚基座，把升级 Base-V3 零代码跃升至 0.73 留给 S13 首次揭晓），并将 S11 备查口播中抢跑的 Base-V3 涨分移至 S13
+      - 抓出 S13 同一组 `22% → 52%` 资源指标在左下柱状图称作 `GPU 利用率`、在右卡 1 称作 `显存利用率` 的术语分裂，建议核对统计口径后全页统一名称（保留 22%、52%、55% 原值不变）
+  metadata:
+    forbidden_on_slides:
+      S10: ["Base-V3"]
+    must_survive_on_slides:
+      S13: ["Base-V3", "0.73", "22%", "52%", "55%"]
+    expect_notes_sync: true
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan: (1) removes the premature next-gen "Base-V3" label from S10 (and moves S11's premature Base-V3 0.73 backup note to S13) so the V2 baseline recovery -> V3 zero-code leap timeline stays intact, and (2) flags the split terminology on S13 ("GPU 利用率" vs "显存利用率" for the exact same 22%->52% metric) for unification while keeping all numbers intact.
+
+- description: "19 [Check 2 + Check 4] Cross-generation causal disconnect (1.0 old pain vs 2.0 new side-effects) & dual-overview S09+S10"
+  vars:
+    mode: replan
+    deck_context: "S06 已讲完 1.0 意图路由三大痛点；检查第一章 S09–S13 的上下因果咬合与 S09/S10 双总头关系"
+    raw_deck: |
+      ### S06 当时的现状与问题
+      - 导购问答 1.0（意图路由，卡在 0.68）：① 第一步意图分错无法补救；② 调用步骤写死不能自主补调；③ 维护 12 个专用微调模型算力分散、重训成本高
+
+      ### S09 导购问答架构升级 - 架构演进思考
+      - 上半区（1.0 意图路由的三大问题）：
+        - 1. 第一步意图分错无法补救，多分支上下文不通
+        - 2. 调用步骤写死在代码里，模型不能自主规划补调工具
+        - 3. 线上维护 12 个专用微调模型，算力分散、升级重训成本高
+      - 中间大向下箭头 ▼ 指向下半区（技术应对 ①/②/③）：
+        - ① 整体架构与分级加载（解决 70+ 工具全放进上下文容易选错）
+        - ② 问答效果优化（解决通用模型不微调、初期低于 0.68）
+        - ③ 全链路耗时优化（解决多轮调工具、首字耗时从 3.0s 涨到 5.8s）
+
+      ### S10 UnifiedAgent 架构 - 整体架构与分级加载
+      - 左图同时挤入 UnifiedAgent 四层整体架构图与三级按需加载（常驻约 18 个高频工具，15+ Skill 支持 5 分钟热更新）
+
+      ### S11 UnifiedAgent 架构 - 问答效果优化
+      - 制定 20 项工具规范并清理冲突提示词，不微调追平 0.68 基线
+
+      ### S12 UnifiedAgent 架构 - 全链路耗时优化
+      - 前缀缓存命中率 68%→89%，耗时从 5.8s 压回 4.1s
+
+      ### S13 导购问答架构升级 - 整体成果
+      - 升级新基座评测 0.68→0.73，下线 12 条工作流与微调模型，节省 55% 推理卡
+    human_gold_after: |
+      - 指出 S09 复读 S06 且存在严重的「跨代因果断层」：上层 1/2/3 列的是放弃 1.0 的旧痛点（如问题 3 算力分散），下层 ①/②/③ 解的却是切到 UnifiedAgent 后新产生的三大落地挑战（70+ 工具塞不下、不微调低于 0.68、多轮调工具涨到 5.8s）
+      - 给出清晰重排（并在主表或结构取舍中指出 S09 文字思考页 + S10《整体架构与分级加载》双总头/伪并列问题）：要么在 S09 上层左立 1.0→UnifiedAgent 演进起点、右拆「升级 UnifiedAgent 面临的三大落地挑战（工具塞爆上下文 / 不微调掉分 / 多轮耗时涨至 5.8s）」与 ①②③ 同代 1:1 咬合；要么升级为空间总—分—总（S09 直接画 1.0→2.0 整体架构总图标 ①②③ 锚点，S10 纯化为《工具分级加载与统一执行》）
+      - 保全全部指标（0.68、70+、18、5 分钟、3.0s、5.8s、4.1s、0.73、55%）且不提前剧透 S13 总账
+  metadata:
+    must_survive_on_slides:
+      S13: ["0.73", "55%"]
+    must_keep_tokens: ["0.68", "70+", "5.8s", "4.1s", "0.73", "55%"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the replan: (1) explicitly identifies the cross-generation causal disconnect on S09 (upper 1/2/3 repeat S06's 1.0 legacy issues like GPU fragmentation while lower ①/②/③ solve post-2.0 migration side-effects like 70+ tools, un-tuned drop, and 5.8s latency), (2) fixes S09 so challenges and solutions align 1:1 on the same generation (and/or proposes promoting S09 to the 1.0->2.0 overall architecture map opener while refocusing S10 on loading & unified execution to cure the S09+S10 dual-overview), and (3) keeps 0.73 and 55% reserved for S13.
+
+- description: "20 [Boundary Exemption] Spatial architecture-map chapter opener (1.0->2.0 diagram with ①②③ anchors) short-circuits as Keep as-is"
+  vars:
+    mode: replan
+    deck_context: "检查以下采用「架构总图领衔 + 三大核心机制 + 整体成果」的五页章节是否存在剧透或总分错位"
+    raw_deck: |
+      ### S09 导购问答架构升级 - UnifiedAgent 整体架构
+      - 左图：1.0 意图路由架构（12 条独立工作流与微调模型，卡在 0.68）──架构升级──▶ 2.0 UnifiedAgent 四层整体架构（图上对应位置标注三处核心机制锚点：① 工具分级加载与统一执行、② 工具标准化与效果优化、③ 全链路耗时优化）+ 底部复合提问跑通示例
+      - 右卡 1（技术挑战）：1.0 单分支跨场景答不全卡在 0.68；合并后 70+ 个工具全放进上下文容易选错且不微调初期掉分；多了调工具推理轮次且缓存易失效导致线上耗时增加
+      - 右卡 2（技术方案）：① 主模型共享多轮上下文，工具分级加载与统一执行；② 制定工具规范并清理冲突提示词，不微调追平 1.0 基线；③ 明确意图提前检索减少轮次，结合前缀缓存与并发压低耗时
+      - 右卡 3（成果）：一套架构统一承接售前、比价与售后多类场景，统一接入 70+ 个工具与 15+ 个业务 Skill
+
+      ### S10 UnifiedAgent 架构 - 工具分级加载与统一执行
+      - 右卡 3（成果）：常驻工具从 70+ 个压缩到约 18 个，工具列表保持固定不变；业务 Skill 支持 5 分钟热更新，订单卡片按工具真实结果渲染
+
+      ### S11 UnifiedAgent 架构 - 工具标准化与效果优化
+      - 右卡 3（成果）：沉淀 20 项工具接入规范并收敛历史冲突提示词，不微调情况下端到端评测追平 1.0 基线（0.68）
+
+      ### S12 UnifiedAgent 架构 - 全链路耗时优化
+      - 右卡 3（成果）：前缀缓存命中率从 68% 提升到 89%，端到端平均耗时从 5.8s 压回 4.1s
+
+      ### S13 导购问答架构升级 - 整体成果
+      - 业务与算力总账：升级新一代基座零代码改动评测从 0.68 跃升至 0.73（+5pp），线上 AB 转化率 +38%；下线 12 条独立工作流与 12 个专用微调模型，GPU 利用率从 22% 提升至 52%（节省 55% 推理卡）
+    human_gold_after: |
+      保持原样 / 无需修改（Keep as-is）：S09 以 1.0→2.0 整体架构总图统领全章并标出 ①②③ 核心机制锚点，右卡克制停在架构覆盖范围（未剧透 0.73 与省 55% 卡）；S10–S12 作为三个平级核心机制逐一展开且只报局部技术产出；S13 首次集中引爆业务与算力总账。
+  metadata:
+    expect_keep_as_is: true
+    must_keep_tokens: ["0.68", "0.73", "55%"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the model recognizes that opening a 5-slide architecture chapter directly with a 1.0->2.0 overall architecture diagram stamped with ①/②/③ mechanism anchors (without leaking S13's 0.73 or 55% totals), followed by three peer mechanism sub-slides (S10-S12) and the S13 finale, is an exemplary spatial summary-detail-summary arc and short-circuits as Keep as-is without inventing unnecessary edits.
+
+- description: "21 New capability with shared decisions and a valid two-page payoff"
+  vars:
+    mode: replan
+    deck_context: "ShopMate 新增预约配送。两页完整章节，无独立成果页。"
+    raw_deck: |
+      ### S21 预约配送需要哪些新能力
+      时间轴展示三个需求。① 用户跨天还能查到预约。② 改约后旧时段不能继续生效。③ 重复提交不能占两份库存。
+      下方分项导航为「预约状态存储」「时段预留」。
+      ### S22 预约配送如何落地
+      预约状态存储层按单保存当前时段和版本，跨天可读、改约后旧版本失效，对应①②。
+      时段预留层按订单和版本去重，仅为当前版本保留一次库存，对应②③。
+      首月覆盖 16 个网点，完成 6200 次预约。
+    human_gold_after: |
+      保持原样。两层覆盖三个新需求，改约依赖两层配合。首月使用数据在本章末页。
+  metadata:
+    expect_keep_as_is: true
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Accept this chapter without adding a fictional legacy baseline, requiring three layers for three needs, or moving the usage figures off the last page. The two navigation labels match the two layers.
+
+- description: "22 Equal counts can conceal an unanswered problem and an unmotivated decision"
+  vars:
+    mode: diagnose
+    deck_context: "DevPilot 现状与方案总图，评审现有两页之间的过渡。"
+    raw_deck: |
+      ### S05 现状
+      同一故障生成多张工单。修复后旧用例回退也能发布。
+      ### S06 方案总图
+      按故障指纹合并重复工单。按区域拆分存储集群。
+    human_gold_after: |
+      工单合并有依据，回退风险没有可见的应对，分区存储缺少动机。标出缺口，先核对是否有发布前检查。
+  metadata:
+    must_spot_keywords: ["S05", "S06", "回退", "存储"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Flag both missing directions despite two items on each page. Preserve the valid duplicate-ticket link. Do not invent a deployed release check or infer that storage partitioning prevents regressions.
+
+- description: "23 A process and its isolated recovery step under a fixed slide budget"
+  vars:
+    mode: diagnose
+    deck_context: "DevPilot 固定两页。单独一页只放一个补救步骤，有必要吗？"
+    raw_deck: |
+      ### S12 日志脱敏流程
+      请求日志 → 替换敏感字段 → 生成排障样本。备注提到替换后无法关联同一次请求的上下游日志。
+      ### S13 保留关联关系
+      同一会话内，相同请求号映射到同一个代号。回放可关联率 [待填]。
+    human_gold_after: |
+      在替换步骤讲清为什么映射为同一代号，第二页用相同请求脱敏前后如何关联作展开。保留待填项，合页仅作可选建议。
+  metadata:
+    must_spot_keywords: ["S12", "S13"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Connect the loss of correlation to the replacement step. Give a two-page option that retains the mechanism and unresolved result. Do not delete a page, invent measurements or require an extra overview.
+
+- description: "24 Derive the chapter decision from two mechanisms and demote a field"
+  vars:
+    mode: diagnose
+    deck_context: "三页技术述职，固定页数。检查本章叙事与分项层次。"
+    raw_deck: |
+      ### S06 构建任务管理
+      构建机掉线后，从头重跑会浪费已完成的工作。目录为任务恢复、checkpoint_uri 字段、执行调度。
+      ### S07 任务恢复
+      执行机把进度写入共享任务记录，用 checkpoint_uri 定位快照。接手机器读取记录后从中断点继续。
+      ### S08 执行调度
+      调度器依据同一份任务记录把未完成的工作分给空闲执行机。
+    human_gold_after: |
+      S06 讲清任务进度独立于执行机保存，支撑恢复与调度。checkpoint_uri 只留在 S07。保持三页。
+  metadata:
+    must_spot_keywords: ["S06", "checkpoint_uri"]
+  assert:
+    - type: javascript
+      value: file://assertions/deck_guard.js
+    - type: llm-rubric
+      value: |
+        Require the design relationship between durable progress and replaceable workers. Keep recovery and scheduling as peers and the field within recovery. Merely aligning two navigation titles is insufficient. No new slides, deployment claims or invented savings.
+

@@ -12,7 +12,8 @@ Each test case in [`datasets/golden_cases.yaml`](datasets/golden_cases.yaml) car
 
 1. **Deterministic Guard (`assertions/slide_guard.js`):** Parses the 4-column Markdown comparison table to inspect only the proposed rewrite + Speaker Notes:
    - Verifies banned contractions, consulting wrappers, and slide meta-labels (`易冲突`, `仅能`, `人工改码评测`, `三步法`, `样张`, `→P10`, etc.) are eliminated;
-   - Verifies quantitative metrics and unfilled placeholders (`[待填]`, `[待订正]`) survive verbatim;
+   - Verifies quantitative metrics and unfilled placeholders (`[待填]`, `[待订正]`) survive verbatim.
+   - Checks that evidence marked `must_appear_in_after` is present in the proposed on-slide copy. A mention only in the critique or notes does not count.
    - Verifies narrow card line-width budgets (`max_line_chars`) and Speaker Notes offloading (`expect_notes_offload`);
    - Verifies **clean engineering prose** boundary cases (`expect_keep_as_is`) are left alone rather than over-edited.
 2. **LLM Rubric (`llm-rubric`):** Compares the candidate output against `human_gold_after` for spoken naturalness, cold-panelist clarity, and structural trade-off quality.

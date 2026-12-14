@@ -8,8 +8,8 @@
     },
     {
       "title": "Writing",
-      "description": "Audit and polish technical presentation copy into plainspoken senior-engineer language.",
-      "skills": ["tech-slide-polish"]
+      "description": "Structure multi-slide technical presentation arcs, design high-signal architecture/mechanism diagrams with canonical archetypes and concrete micro-artifacts, and polish slide copy into plainspoken senior-engineer language.",
+      "skills": ["tech-deck-narrative", "tech-slide-diagram", "tech-slide-polish"]
     }
   ]
 }

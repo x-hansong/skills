@@ -49,7 +49,7 @@ patterns=(
   'BEGIN [A-Z ]*PRIVATE KEY'
 )
 for pattern in "${patterns[@]}"; do
-  if matches=$(grep -rEn --exclude-dir=.git --exclude=.git --exclude=check.sh -- "$pattern" . 2>/dev/null); then
+  if matches=$(grep -rEn --exclude-dir=.git --exclude-dir=output --exclude-dir=node_modules --exclude-dir=.promptfoo --exclude=.git --exclude=check.sh -- "$pattern" . 2>/dev/null); then
     fail "forbidden pattern '$pattern':"$'\n'"$matches"
   fi
 done
@@ -69,12 +69,28 @@ scripts/test-init-notes.sh || fail "init-notes tests failed"
 scripts/test-set-progress.sh || fail "set-progress tests failed"
 scripts/test-live-agents.sh || fail "live-agents tests failed"
 scripts/test-tech-slide-polish.sh || fail "tech-slide-polish tests failed"
+scripts/test-tech-deck-narrative.sh || fail "tech-deck-narrative tests failed"
+scripts/test-tech-slide-diagram.sh || fail "tech-slide-diagram tests failed"
 
 for ref in voice-and-anti-patterns contrast-atlas; do
   grep -qF "references/$ref.md" skills/writing/tech-slide-polish/SKILL.md \
     || fail "tech-slide-polish/SKILL.md: missing pointer to references/$ref.md"
   [ -f "skills/writing/tech-slide-polish/references/$ref.md" ] \
     || fail "skills/writing/tech-slide-polish/references/$ref.md is missing"
+done
+
+for ref in reveal-and-hierarchy-rules contrast-atlas; do
+  grep -qF "references/$ref.md" skills/writing/tech-deck-narrative/SKILL.md \
+    || fail "tech-deck-narrative/SKILL.md: missing pointer to references/$ref.md"
+  [ -f "skills/writing/tech-deck-narrative/references/$ref.md" ] \
+    || fail "skills/writing/tech-deck-narrative/references/$ref.md is missing"
+done
+
+for ref in archetypes-and-micro-artifacts svg-and-canvas-recipes contrast-atlas composite-diagrams; do
+  grep -qF "references/$ref.md" skills/writing/tech-slide-diagram/SKILL.md \
+    || fail "tech-slide-diagram/SKILL.md: missing pointer to references/$ref.md"
+  [ -f "skills/writing/tech-slide-diagram/references/$ref.md" ] \
+    || fail "skills/writing/tech-slide-diagram/references/$ref.md is missing"
 done
 
 # Routed skills keep the sections other skills and the watch rely on. Rule text lives in the shared
