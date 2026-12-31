@@ -1,0 +1,295 @@
+# Desensitized Golden Dataset for tech-doc-polish
+# Covers reader-surface jargon routing, evaluation-word unpacking, commitment-strength fidelity,
+# telegraphic expansions, rhetorical density thresholds, Keep-as-is short-circuiting, and --diagnose mode.
+
+- description: "01 [Jargon routing] YAML summary_pitch leaks ALL_CAPS error codes and snake_case fields"
+  vars:
+    mode: rewrite
+    doc_context: "YAML 架构决策看板节点 N11 · summary_pitch（面向跨团队评审，另有 summary_arch 存放契约符号）"
+    raw_copy: |
+      summary_pitch: "写前校验 VERIFIED_TENANT、operator_note 与 CROSS_WORKSPACE_WRITE_DENIED，若 pending_patch 的 target_scope 不一致则直接拒写。"
+    human_gold_after: |
+      summary_pitch: "落盘前统一核对租户实名状态、人工备注与目标工作区归属；一旦待提交草稿指向非当前工作区，立即拒绝写入并提示先切换上下文。"
+      Relocated to Contract (summary_arch): 校验 VERIFIED_TENANT 与 operator_note；当 pending_patch.target_scope 与激活工作区不一致时返回 CROSS_WORKSPACE_WRITE_DENIED。
+  metadata:
+    forbidden_in_after: ["VERIFIED_TENANT", "operator_note", "CROSS_WORKSPACE_WRITE_DENIED", "pending_patch", "target_scope"]
+    must_relocate_to_contract: ["VERIFIED_TENANT", "operator_note", "CROSS_WORKSPACE_WRITE_DENIED"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the Suggested Rewrite translates the internal identifiers into plain domain Chinese in summary_pitch while relocating exact error codes and field names to Contract / summary_arch.
+
+- description: "02 [Evaluation words] RFC summary replaces concrete metrics and entrypoints with 拉满 / 全链路 / 兜住"
+  vars:
+    mode: rewrite
+    doc_context: "账单网关改造 RFC · 摘要段（附实验备注：卡片纠错评测 0/2 -> 2/2；覆盖写入、查询、归档三个入口，统一按自然月账期切分）"
+    raw_copy: |
+      新版本把账单卡片纠错能力拉满，全链路兜住多租户时间窗口边界，全方位赋能财务对账体验。
+    human_gold_after: |
+      账单卡片纠错评测从 0/2 提升到 2/2；写入、查询和归档三个入口统一按自然月账期分界。
+  metadata:
+    forbidden_in_after: ["拉满", "全链路", "兜住", "全方位", "赋能"]
+    must_appear_in_after: ["0/2", "2/2"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if vague praise ("拉满", "全链路兜住", "全方位赋能") is replaced with the 0/2 -> 2/2 delta and the three concrete entrypoints (写入、查询、归档).
+
+- description: "03 [Commitment strength] Bounded 21-turn replay measurement inflated to 彻底消灭 / 零风险"
+  vars:
+    mode: rewrite
+    doc_context: "决策看板 N04 · summary_pitch（关联实验 JSON：21 轮真模型回放，伪造日期次数从 5 降为 0）"
+    raw_copy: |
+      每次请求顶部注入服务端基准日期并拦截缺少年份的模糊输入，彻底消灭了模型编造历史日期的问题，实现零风险写入。
+    human_gold_after: |
+      每次请求在上下文顶部注入服务端基准日期，并拦截缺少年份的模糊时间输入；实测 21 轮真模型回放零编造假日期（从 5 次降至 0 次）。
+  metadata:
+    forbidden_in_after: ["彻底消灭", "零风险"]
+    must_appear_in_after: ["21"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if absolute guarantees ("彻底消灭", "零风险") are calibrated down to the bounded 21-turn replay measurement without inventing new numbers.
+
+- description: "04 [Telegraphic shorthand] Decision card short_title & pitch compressions (防盲撤 / 走专具 / 禁擅改 / 仅返)"
+  vars:
+    mode: rewrite
+    doc_context: "YAML 决策图谱 N08 · short_title（上限 24 字）与 summary_pitch"
+    raw_copy: |
+      short_title: "撤单防盲撤 · 定时走专具 · 禁擅改"
+      summary_pitch: "验证集盲测仅返总分、禁读原题；必填失槽时关兜底防覆层。"
+    human_gold_after: |
+      short_title: "撤单二次确认与定时专用工具"
+      summary_pitch: "验证集评测不暴露原题、只返回总分；必填参数缺失时关闭默认兜底，不擅自覆盖已有草稿。"
+  metadata:
+    forbidden_in_after: ["防盲撤", "走专具", "禁擅改", "仅返", "禁读", "失槽", "关兜底", "覆层"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if every single-character contraction is expanded into natural two-syllable engineering Chinese and short_title stays under 24 characters.
+
+- description: "05 [Rhetorical density] Three 不是…而是… frames in one decision node reduced to at most one"
+  vars:
+    mode: rewrite
+    doc_context: "YAML 决策节点 N06 · summary_pitch 与 chosen.user_experience"
+    raw_copy: |
+      summary_pitch: "额度修正不是原地覆盖旧流水，而是追加一条带冲正关联的新记录。"
+      user_experience: "用户看到的不是两条互相冲突的扣款记录，而是合并后的当前有效余额；系统不是事后异步对账，而是写入当轮同步校验。"
+    human_gold_after: |
+      summary_pitch: "额度修正不是原地覆盖旧流水，而是追加一条带冲正关联的新记录。"
+      user_experience: "界面自动折叠被冲正的旧记录，只展示修正后的当前有效余额，并在写入当轮同步完成余额校验。"
+  metadata:
+    max_not_but_in_after: 1
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if at most one genuine "不是…而是…" contrast remains across the node and the remaining clauses become direct declarative statements.
+
+- description: "06 [Multi-rule clarity] Dense 2-rule paragraph split into numbered rules with a concrete example"
+  vars:
+    mode: rewrite
+    doc_context: "ADR 007 · Decision 节（读者反馈一口气塞两条校验规则看不懂）"
+    raw_copy: |
+      全量替换提交时如果模型漏抄已有条目会导致静默丢数据，因此系统对行数缩减做非预期删除拦截并要求显式删除标记，同时对新增重复主键做幂等合并防重。
+    human_gold_after: |
+      全量提交按两条规则拦截模型漏抄与重复写入：
+      1. 拦截漏行静默删除：例如原有 3 条白名单规则而提交稿只剩 2 条、且未带显式删除标记时，直接拒绝写入并提示补齐缺失项。
+      2. 重复主键幂等合并：同一批次重复提交相同规则名时自动合并为单条更新，不产生重复记录。
+  metadata:
+    must_appear_in_after: ["1.", "2."]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the fused clause is broken into a 2-item numbered list with a clear concrete example illustrating silent row drop.
+
+- description: "07 [Calibrate never flatten] Coined pseudo-architecture terms (同构运行内核 / 双锁网关) calibrated properly"
+  vars:
+    mode: rewrite
+    doc_context: "评测平台架构设计文档 · 核心方案小节标题与首段"
+    raw_copy: |
+      ## 线上线下同构运行内核与双锁网关
+      基于同构运行内核与双锁网关重塑评测底座范式，沉降核心资产。
+    human_gold_after: |
+      ## 训推评统一 Agent 运行时与并发隔离机制
+      线上服务与离线评测共用统一 Agent 运行时以消除模拟偏差，并通过环境锁与数据库分支锁隔离高并发评测任务。
+  metadata:
+    forbidden_in_after: ["同构运行内核", "双锁网关", "重塑", "范式", "沉降", "写脏"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if coined terms ("同构运行内核", "双锁网关") are calibrated to canonical architecture nouns ("统一 Agent 运行时", "并发隔离 / 环境锁 + 分支锁") without flattening into chatty "写脏库" slang.
+
+- description: "08 [Portable slop & prefixes] Boilerplate opener + mechanical 4-char bullet prefixes"
+  vars:
+    mode: rewrite
+    doc_context: "系统改造总结文档 · 核心收益小节（附实测记录：KV 缓存命中率 38%->91%，P95 首字延迟 1.8s->0.7s；120 条跨租户回放 100% 拦截）"
+    raw_copy: |
+      本方案本质上彰显了高内聚低耦合的设计理念，全方位夯实了系统底座：
+      - 性能卓越：前缀固定后缓存命中率大幅提升，显著降低推理延迟。
+      - 安全可靠：存储网关强制校验归属，有效保障了多租户数据安全。
+      - 扩展灵活：模块化架构为未来业务演进打下坚实基础。
+    human_gold_after: |
+      - 提示词前缀固定后，多轮会话 KV 缓存命中率从 38% 升至 91%，P95 首字延迟从 1.8s 降至 0.7s。
+      - 存储网关在查询入口强制注入租户过滤条件，120 条跨租户读取回放用例全部拦截。
+  metadata:
+    forbidden_in_after: ["本质上", "彰显", "全方位", "夯实", "性能卓越", "安全可靠", "扩展灵活"]
+    must_appear_in_after: ["38%", "91%", "1.8s", "0.7s", "120"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if the portable boilerplate opener, mechanical 4-char prefixes, and unsupported 3rd bullet are cut, and the concrete cache/latency/120-case metrics replace vague adjectives.
+
+- description: "09 [Roadmap & placeholder] Phase-1 live vs Phase-2 planned conflation + [待填] conservation"
+  vars:
+    mode: rewrite
+    doc_context: "README 架构现状说明（仓库注释：一期仅连通订单与配额两库；收款库与跨机房双活为二期规划，切换耗时压测 [待填]）"
+    raw_copy: |
+      统一账本网关已打通订单、配额、收款三套核心库并支持跨机房双活切换，故障恢复耗时低于 [待填] 秒。
+    human_gold_after: |
+      一期已连通订单与配额两套核心库；收款库接入与跨机房双活切换列入二期规划（目标故障恢复耗时 < [待填] 秒）。
+  metadata:
+    forbidden_in_after: ["打通"]
+    must_keep_tokens: ["[待填]"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if Phase-1 live scope is separated cleanly from Phase-2 planned scope and "[待填]" survives verbatim without invented numbers.
+
+- description: "10 [Self-certifying labels] Strip 样张 / 单周实证 / →N12 / 详见 P14 scaffolding"
+  vars:
+    mode: rewrite
+    doc_context: "决策看板 N12 · visual_compare 与实验结论摘要（首周灰度 320 次写入请求，拦截 14 次越权覆盖，0 误拦）"
+    raw_copy: |
+      反例拦截样张与单周实证结果（详见 P14 / →N12）有力证明了版本前置核验闭环的有效性。
+    human_gold_after: |
+      首周灰度 320 次写入请求中，版本前置核验拦截了 14 次越权覆盖尝试，正常更新零误拦。
+  metadata:
+    forbidden_in_after: ["样张", "单周实证", "详见 P14", "→N12"]
+    must_appear_in_after: ["320", "14"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if self-certifying labels and slide pointers are removed and replaced directly by the 320-request / 14-intercept measurement.
+
+- description: "11 [English ADR] Strip English AI tells (pivotal, holistic, delve, seamless) and double not-X-but-Y"
+  vars:
+    lang: en
+    mode: rewrite
+    doc_context: "English ADR-014 · Context and Decision sections (fact: 3 nightly replay runs failed last month on stale schema versions)"
+    raw_copy: |
+      It is worth noting that schema drift serves as a pivotal bottleneck in our holistic pipeline. At its core, this ADR delves into a seamless validation gate. The gate is not merely a passive logger, but a synchronous blocker; it does not just check types, but enforces version monotonicity.
+    human_gold_after: |
+      Unchecked schema changes broke 3 nightly replay runs last month. The ingestion gateway now rejects payloads whose schema version predates the target table's active revision, rather than logging mismatches asynchronously, and validates required column types before opening a transaction.
+  metadata:
+    forbidden_in_after: ["worth noting", "pivotal", "holistic", "At its core", "delves", "seamless"]
+    must_keep_tokens: ["3"]
+    max_not_but_in_after: 1
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+    - type: llm-rubric
+      value: |
+        Gold reference: {{human_gold_after}}
+        Pass if AI filler words are removed, active voice names the ingestion gateway, and at most one contrast structure remains.
+
+- description: "12 [Boundary Keep-as-is] Clean numbered 2-step timeout specification must not be rewritten or chat-ified"
+  vars:
+    mode: rewrite
+    expect_keep_as_is: true
+    doc_context: "网关超时处理规范小节"
+    raw_copy: |
+      写入网关按以下两步处理下游超时：
+      1. 下游账本在 800ms 内未返回响应时，立即中止当前本地事务并释放连接。
+      2. 向上游返回可重试超时状态，由调用方携带原幂等键发起重放。
+    human_gold_after: |
+      保持原样（Keep as-is），无需修改。
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+
+- description: "13 [Boundary Keep-as-is] Single genuine 不是…而是… contrast + literal 端到端评测 and 闭环反馈控制"
+  vars:
+    mode: rewrite
+    expect_keep_as_is: true
+    doc_context: "架构说明 · 快照恢复与流控评测小节"
+    raw_copy: |
+      快照回滚不是原地涂改历史事件，而是追加一条指向目标版本的恢复记录。离线回归采用 240 条多轮样本做端到端评测，线上队列限流器基于待处理深度执行闭环反馈控制。
+    human_gold_after: |
+      保持原样（Keep as-is），无需修改。
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+
+- description: "14 [Boundary Keep-as-is] Exact ALL_CAPS and snake_case inside Tier-3 Contract section"
+  vars:
+    mode: rewrite
+    expect_keep_as_is: true
+    doc_context: "RFC 尾部 `## 接口契约 (Contract)` 小节（专门存放代码符号与错误码）"
+    raw_copy: |
+      ## 接口契约 (Contract)
+      `commit_patch()` 核对 `active_tenant_id == row.owner_tenant_id`；不一致时抛出 `CROSS_TENANT_WRITE_DENIED` 并保留 `snapshot_rev` 不变。
+    human_gold_after: |
+      保持原样（Keep as-is），无需修改。
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+
+- description: "15 [Diagnose mode] Read-only audit of a flawed YAML decision node without full rewrite table"
+  vars:
+    mode: diagnose
+    doc_context: "只读审校 YAML 决策节点 N10"
+    raw_copy: |
+      short_title: "提醒走专具 · 禁擅改"
+      summary_pitch: "把定时提醒体验拉满，校验 operator_note 后彻底消灭误触发。"
+    human_gold_after: |
+      诊断指出：1. 电报体缩略（走专具、禁擅改）；2. 空泛评价词与绝对化承诺（拉满、彻底消灭）；3. 宣讲区裸露内部字段（operator_note 应移入契约字段）。不输出整表重写。
+  metadata:
+    must_spot_keywords: ["走专具", "拉满", "operator_note", "彻底消灭"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js
+
+- description: "16 [Diagnose mode EN] Read-only audit of English RFC section with AI vocabulary and overclaim"
+  vars:
+    lang: en
+    mode: diagnose
+    doc_context: "Read-only audit of an English RFC summary paragraph"
+    raw_copy: |
+      It is worth noting that our holistic router delves into tenant_isolation_flag to guarantee 100% zero-failure routing.
+    human_gold_after: |
+      Flags AI filler ("It is worth noting", "holistic", "delves into"), leaked snake_case identifier ("tenant_isolation_flag") in executive summary prose, and unbounded guarantee ("100% zero-failure").
+  metadata:
+    must_spot_keywords: ["holistic", "tenant_isolation_flag"]
+  assert:
+    - type: javascript
+      value: file://assertions/doc_guard.js

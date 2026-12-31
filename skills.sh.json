@@ -8,8 +8,8 @@
     },
     {
       "title": "Writing",
-      "description": "Structure multi-slide technical presentation arcs, design high-signal architecture/mechanism diagrams with canonical archetypes and concrete micro-artifacts, and polish slide copy into plainspoken senior-engineer language.",
-      "skills": ["tech-deck-narrative", "tech-slide-diagram", "tech-slide-polish"]
+      "description": "Polish engineering docs, RFCs, ADRs, and decision boards without losing contract precision, structure multi-slide technical presentation arcs, design high-signal architecture/mechanism diagrams, and polish slide copy into plainspoken senior-engineer language.",
+      "skills": ["tech-doc-polish", "tech-deck-narrative", "tech-slide-diagram", "tech-slide-polish"]
     }
   ]
 }

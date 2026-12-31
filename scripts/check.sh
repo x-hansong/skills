@@ -71,6 +71,18 @@ scripts/test-live-agents.sh || fail "live-agents tests failed"
 scripts/test-tech-slide-polish.sh || fail "tech-slide-polish tests failed"
 scripts/test-tech-deck-narrative.sh || fail "tech-deck-narrative tests failed"
 scripts/test-tech-slide-diagram.sh || fail "tech-slide-diagram tests failed"
+scripts/test-tech-doc-polish.sh || fail "tech-doc-polish tests failed"
+
+for ref in rules-and-anti-patterns contrast-atlas; do
+  grep -qF "references/$ref.md" skills/writing/tech-doc-polish/SKILL.md \
+    || fail "tech-doc-polish/SKILL.md: missing pointer to references/$ref.md"
+  [ -f "skills/writing/tech-doc-polish/references/$ref.md" ] \
+    || fail "skills/writing/tech-doc-polish/references/$ref.md is missing"
+done
+grep -qF "scripts/scan-copy.js" skills/writing/tech-doc-polish/SKILL.md \
+  || fail "tech-doc-polish/SKILL.md: missing pointer to scripts/scan-copy.js"
+[ -x "skills/writing/tech-doc-polish/scripts/scan-copy.js" ] \
+  || fail "skills/writing/tech-doc-polish/scripts/scan-copy.js is missing or not executable"
 
 for ref in voice-and-anti-patterns contrast-atlas; do
   grep -qF "references/$ref.md" skills/writing/tech-slide-polish/SKILL.md \

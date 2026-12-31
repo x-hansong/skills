@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tech Doc Polish"
+  short_description: "Audit and rewrite engineering docs, RFCs, ADRs, and decision boards to remove AI slop while preserving contracts"
+  default_prompt: "Use $tech-doc-polish to audit this engineering document or decision graph and propose crisp before/after rewrites."
